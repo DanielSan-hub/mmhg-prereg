@@ -1,0 +1,6 @@
+# data, weights, environment and runs (setup.sh puts them in ./work by default)
+work/
+mmhg.env
+__pycache__/
+*.pyc
+*.log

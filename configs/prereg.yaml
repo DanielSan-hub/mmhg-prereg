@@ -1,0 +1,122 @@
+# MMHG: the runs of the preregistration "MMHG · Preregistrazione: prevedere gli effetti degli adattatori"
+# (2026-12-06). Every threshold below is preregistered: do not change it after seeing data.
+# ${MMHG_HOME} comes from mmhg.env (written by setup.sh). Steps: python scripts/run.py <step> --config configs/prereg.yaml
+paths:
+  s2corr_repo: "${MMHG_HOME}/s2_corr"              # commit eb5802df237b8d677405df4586145f8215f33c54 (setup.sh)
+  cityscapes_root: "${MMHG_HOME}/data/cityscapes"  # leftImg8bit/{train,val}, gtFine/{train,val} with *_labelTrainIds.png
+  cs7_labels: "${MMHG_HOME}/data/cs7_labels"       # written by `labels` for T/R/V (0..6, 255); never for val
+  out: "${MMHG_HOME}/runs/prereg_v1"
+  manifest: "${MMHG_HOME}/manifests/cs7_v1.json"
+  verification: "${MMHG_HOME}/manifests/verification_cs_val.json"
+  # Target datasets (ACDC, BDD, Mapillary): only for the final evaluation, never read by these steps.
+  target_roots: ["${MMHG_HOME}/data/targets"]
+
+base:
+  config: configs/cs7_catseg.yaml                # relative to s2corr_repo (EVA02-CLIP ViT-B/16)
+  weights: "${MMHG_HOME}/base_T/model_final.pth"   # written by scripts/train_base_T.py
+  eva_weights: "${MMHG_HOME}/weights/EVA02_CLIP_B_psz16_s8B.pt"
+  train_local_out: "${MMHG_HOME}/base_T_local"
+  train_drive_out: "${MMHG_HOME}/base_T"
+  device: cuda
+  backbone: EVA02-CLIP-B-16
+  opts: []
+  train_opts: []
+
+vocabulary:
+  source_json: datasets/cityscapes_seen_7.json   # the 7 CS-7 classes (training and decisions)
+  full_json: datasets/cityscapes_19.json          # 19 classes: the 12 others only to MEASURE damage (approved 2026-12-06)
+
+manifest:
+  seed: 0
+  n_probes: 64
+
+adapters:
+  rank: 4
+  alpha: 4
+  steps: 2000
+  batch: 4
+  lr: 2.0e-4
+  sampler_seed: 0
+  seeded_init: true      # init of every adapter from (id, seed): independent of training order
+  # Margin check (E1): the base and one adapter per development family (seed 0). combo_s0 is the pilot's adapter.
+  library:
+    - {id: photo_s0, family: photometric, seed: 0}
+    - {id: blur_s0,  family: blur_noise,  seed: 0}
+    - {id: scale_s0, family: scale,       seed: 0}
+    - {id: combo_s0, family: combo,       seed: 0}
+  baselines: []
+  # Full experiment, only if the margin check says CONTINUE: second seed of each development family,
+  # and the two families that enter ONLY the verification (approved 2026-12-06): haze and low-quality JPEG.
+  second_seed:
+    - {id: photo_s1, family: photometric, seed: 1}
+    - {id: blur_s1,  family: blur_noise,  seed: 1}
+    - {id: scale_s1, family: scale,       seed: 1}
+    - {id: combo_s1, family: combo,       seed: 1}
+  reserve:
+    - {id: haze_s0, family: haze, seed: 0}
+    - {id: haze_s1, family: haze, seed: 1}
+    - {id: jpeg_s0, family: jpeg, seed: 0}
+    - {id: jpeg_s1, family: jpeg, seed: 1}
+
+regions:
+  width_px: 8            # interior = mask of c eroded by 8 px; boundary = +-8 px band; background = k beyond the band
+  min_px: 256            # a region is used only with at least 256 pixels
+  pairs_max_images: null # images of T used to find each class's competitor k (null = all of T)
+  preview_probes: 8      # probes rendered for the visual check of pairs and regions
+
+pilot:
+  adapter: combo_s0      # restricted to the block with the largest ||D_b||, chosen before any readout
+  n_probes: 32
+  alphas: [0.25, 0.5, 1.0]
+  fd_images: 4           # central differences on the first 4 probes
+  fd_eps: 0.01
+  code_check_rel_tol: 0.01
+  min_abs_j: 0.05
+  local: {alpha: 0.25, rho_min: 0.9, rel_err_max: 0.25}
+  same:  {rho_min: 0.98, rel_err_max: 0.05}
+
+utilities:              # margin check and selector data: R and V, original and altered (one dev family per image)
+  variants: [clean, "shift:mixed"]
+  shift_seed: 7
+
+e1:                     # margin check (the plan's E1)
+  go_pts: 2.0
+  stop_pts: 1.0
+  help_eps_pts: 0.5
+  bootstrap: 2000
+  noise_gate: true      # mandatory noise control, approved 2026-12-06 (recorded once in e1_rule.json)
+
+signatures:
+  alphas: [0.5, 1.0]    # E at two intensities (alpha = 0.5 serves the control "E a due intensità")
+  compute_j: auto       # auto = J only if the pilot decided to keep it; true / false to force
+
+selector:
+  context_pca: 16
+  model: {max_iter: 300, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 20, l2_regularization: 1.0,
+          random_state: 0}
+  tau_grid: [-1.0, -0.5, 0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+  # swapped J / swapped signatures: every adapter gets the one of this family, same seed (fixed before data)
+  swap: {photometric: blur_noise, blur_noise: scale, scale: combo, combo: photometric, haze: jpeg, jpeg: haze}
+  centroid_images: 64   # T images per adapter for the CLIP-centroid baseline (SemLA-like)
+
+final:
+  delta_pts: 0.5
+  unseen_tolerance_pts: 0.5
+  bootstrap: 2000
+  coverage: [0.1, 0.25]
+
+verification:
+  variant: "shift:verify"   # each Cityscapes val image altered once with one of the 6 families (hash of its id)
+  expected_images: 500
+
+block_test:
+  cases_per_adapter: 4
+  min_fp_px: 500
+
+budget:
+  gpu_hours_cap: 12     # the plan's cap for the pilot and the margin check
+
+decisions:              # recorded for traceability
+  approved_2026_12_06: [noise control as gate of the margin check, Cityscapes val as verification opened once,
+                        haze and JPEG only in verification, the 12 non-CS-7 classes only to measure]
+  not_approved: [extras of v2 (seed replica, mixtures), open-vocabulary diagnostic of v2]
