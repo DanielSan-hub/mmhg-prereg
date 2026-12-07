@@ -7,7 +7,7 @@ Ogni soglia e ogni regola di decisione sta in `configs/prereg.yaml` ed è quella
 ## Cosa serve
 
 - Linux con una GPU NVIDIA da circa 24 GB (per esempio RTX 3090 o 4090, A5000, A10, L4) e il driver installato: `nvidia-smi` deve rispondere.
-- Circa 60 GB liberi su disco, `git`, `curl` e un compilatore C++ (`sudo apt install git curl build-essential`).
+- Circa 60 GB liberi su disco, `git` 2.29 o più recente (questo repository usa il formato SHA-256 di GitHub; Ubuntu 22.04 e successive vanno bene), `curl` e un compilatore C++ (`sudo apt install git curl build-essential`).
 - Accesso a internet verso GitHub, PyPI, download.pytorch.org, huggingface.co e cityscapes-dataset.com.
 - Un account Cityscapes, oppure una copia di Cityscapes già scaricata (con `leftImg8bit` e `gtFine`, train e val).
 - `tmux`, per le fasi lunghe: se la connessione SSH cade, la run continua.
@@ -15,6 +15,8 @@ Ogni soglia e ogni regola di decisione sta in `configs/prereg.yaml` ed è quella
 GPU della serie RTX 50 o B200 non vanno bene: S²-Corr fissa torch 2.0.0, che non le supporta. In quel caso `setup.sh` si ferma e lo dice.
 
 ## 1. Clonare e preparare (una volta)
+
+Il repository è privato, quindi la macchina deve avere una chiave SSH registrata sul tuo account GitHub. Lo verifichi prima di clonare con `ssh -T git@github.com`: deve rispondere con il tuo nome utente.
 
 ```bash
 git clone git@github.com:DanielSan-hub/mmhg-prereg.git
