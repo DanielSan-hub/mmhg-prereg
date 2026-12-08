@@ -63,17 +63,24 @@ say "3/8 S²-Corr al commit $S2CORR_COMMIT"
 [ -d "$S2CORR/.git" ] || git clone -q https://github.com/DZhaoXd/s2_corr "$S2CORR"
 git -C "$S2CORR" fetch -q origin || true
 git -C "$S2CORR" checkout -q "$S2CORR_COMMIT"
-grep -v -E '^(torch|torchvision|torchaudio)==' "$S2CORR/requirements.txt" > "$MMHG_HOME/src/req_notorch.txt"
+# OpenCV: S²-Corr lists opencv-python, which needs libGL (missing on many servers). We always install
+# opencv-python-headless of the same version instead: same library without the GUI part (S²-Corr never opens a window).
+# The two packages write the same cv2 folder, so they must never be installed together: removing one deletes the
+# other's files while the package manager still lists it as installed (this broke a rerun on 2026-12-08).
+CVV=$(grep -E '^opencv-python==' "$S2CORR/requirements.txt" | cut -d= -f3)
+grep -v -E '^(torch|torchvision|torchaudio|opencv-python)==' "$S2CORR/requirements.txt" > "$MMHG_HOME/src/req_notorch.txt"
 # setuptools < 70: cpp_extension di torch 2.0 importa pkg_resources.packaging (serve per compilare Detectron2)
-uv pip install --python "$PY" -r "$MMHG_HOME/src/req_notorch.txt" "setuptools==69.5.1" wheel ninja pip
-if ! "$PY" -c "import cv2" 2>/dev/null; then
-  # server without libGL: same OpenCV version without the GUI libraries (S²-Corr never opens a window)
-  echo "OpenCV non si importa (manca libGL?): uso opencv-python-headless della stessa versione"
-  cvv=$(grep -E '^opencv-python==' "$MMHG_HOME/src/req_notorch.txt" | cut -d= -f3)
-  uv pip uninstall --python "$PY" opencv-python
-  uv pip install --python "$PY" "opencv-python-headless==${cvv:-4.10.0.84}"
-  "$PY" -c "import cv2" || die "OpenCV non si importa nemmeno nella versione headless."
+uv pip install --python "$PY" -r "$MMHG_HOME/src/req_notorch.txt" "opencv-python-headless==${CVV:-4.10.0.84}" \
+  "setuptools==69.5.1" wheel ninja pip
+if "$PY" -c "import importlib.metadata as m; m.version('opencv-python')" 2>/dev/null; then
+  uv pip uninstall --python "$PY" opencv-python   # deletes the shared cv2 folder too: restored just below
 fi
+if ! "$PY" -c "import cv2" 2>/dev/null; then
+  # only this package, without touching its dependencies (a plain --reinstall would also move numpy to 2.x)
+  uv pip install --python "$PY" --no-deps --reinstall-package opencv-python-headless "opencv-python-headless==${CVV:-4.10.0.84}"
+fi
+"$PY" -c "import cv2; print('OpenCV', cv2.__version__, '(opencv-python-headless)')" \
+  || die "OpenCV non si importa: mandami l'output qui sopra."
 
 # ------------------------------------------------------------------ 4. xformers
 say "4/8 xformers 0.0.19 (l'attenzione di EVA-CLIP)"
