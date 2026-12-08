@@ -25,7 +25,7 @@ mkdir -p "$MMHG_HOME"/{data,weights,wheels,manifests,runs,logs,src}
 exec > >(tee -a "$MMHG_HOME/logs/setup_$(date +%Y%m%d_%H%M%S).log") 2>&1
 
 # ------------------------------------------------------------------ 1. macchina
-say "1/7 Controllo GPU, driver, disco e compilatore"
+say "1/8 Controllo GPU, driver, disco e compilatore"
 command -v nvidia-smi >/dev/null || die "nvidia-smi non trovato: serve una GPU NVIDIA con il driver installato."
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader || die "nvidia-smi non risponde."
 mem=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1 | tr -d ' ')
@@ -43,7 +43,7 @@ command -v g++ >/dev/null || die "manca il compilatore C++ per Detectron2 (sudo 
 command -v curl >/dev/null || die "manca curl (sudo apt install curl)."
 
 # ------------------------------------------------------------------ 2. Python 3.10 e torch
-say "2/7 Python 3.10 e torch 2.0.0+cu118 in $VENV"
+say "2/8 Python 3.10 e torch 2.0.0+cu118 in $VENV"
 if ! command -v uv >/dev/null; then
   if [ -x "$HOME/.local/bin/uv" ]; then export PATH="$HOME/.local/bin:$PATH"
   else curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; fi
@@ -59,7 +59,7 @@ fi
   || die "torch non vede la GPU: controlla il driver (nvidia-smi) e riprova."
 
 # ------------------------------------------------------------------ 3. S²-Corr
-say "3/7 S²-Corr al commit $S2CORR_COMMIT"
+say "3/8 S²-Corr al commit $S2CORR_COMMIT"
 [ -d "$S2CORR/.git" ] || git clone -q https://github.com/DZhaoXd/s2_corr "$S2CORR"
 git -C "$S2CORR" fetch -q origin || true
 git -C "$S2CORR" checkout -q "$S2CORR_COMMIT"
@@ -75,8 +75,19 @@ if ! "$PY" -c "import cv2" 2>/dev/null; then
   "$PY" -c "import cv2" || die "OpenCV non si importa nemmeno nella versione headless."
 fi
 
-# ------------------------------------------------------------------ 4. Detectron2
-say "4/7 Detectron2 al commit $D2_COMMIT (solo operatori CPU)"
+# ------------------------------------------------------------------ 4. xformers
+say "4/8 xformers 0.0.19 (l'attenzione di EVA-CLIP)"
+# The EVA02-CLIP-B-16 config of S²-Corr sets "xattn": true in both CLIP towers, so the official code computes
+# attention with xformers.ops.memory_efficient_attention; its requirements.txt does not list xformers. The PyPI wheel
+# of 0.0.19 is the build for torch 2.0.0+cu118 (its xformers/cpp_lib.json says so). --no-deps leaves torch alone.
+if ! "$PY" -c "import sys, xformers, xformers.ops; sys.exit(xformers.__version__ != '0.0.19')" 2>/dev/null; then
+  uv pip install --python "$PY" "pyre-extensions==0.0.29"
+  uv pip install --python "$PY" --no-deps "xformers==0.0.19"
+fi
+"$PY" "$HERE/scripts/check_xformers.py" || die "xformers non funziona su questa GPU: mandami l'output qui sopra."
+
+# ------------------------------------------------------------------ 5. Detectron2
+say "5/8 Detectron2 al commit $D2_COMMIT (solo operatori CPU)"
 if ! "$PY" -c "import detectron2; from detectron2 import _C" 2>/dev/null; then
   [ -d "$D2SRC/.git" ] || git clone -q https://github.com/facebookresearch/detectron2 "$D2SRC"
   git -C "$D2SRC" fetch -q origin || true
@@ -91,8 +102,8 @@ uv pip install --python "$PY" --no-deps --no-build-isolation -e "$S2CORR"
 (cd "$S2CORR" && "$PY" -c "import torch, detectron2, open_clip, train_net; from detectron2 import _C; print('import del codice ufficiale: ok')") \
   || die "S²-Corr non si importa: mandami le ultime righe qui sopra."
 
-# ------------------------------------------------------------------ 5. pesi EVA
-say "5/7 Pesi EVA02-CLIP-B-16 (Hugging Face, QuanSun/EVA-CLIP)"
+# ------------------------------------------------------------------ 6. pesi EVA
+say "6/8 Pesi EVA02-CLIP-B-16 (Hugging Face, QuanSun/EVA-CLIP)"
 EVA="$MMHG_HOME/weights/EVA02_CLIP_B_psz16_s8B.pt"
 if [ ! -s "$EVA" ]; then
   "$PY" -c "from huggingface_hub import hf_hub_download; hf_hub_download('QuanSun/EVA-CLIP', 'EVA02_CLIP_B_psz16_s8B.pt', local_dir='$MMHG_HOME/weights')"
@@ -101,8 +112,8 @@ fi
 [ -f "$EVA.sha256" ] || sha256sum "$EVA" | cut -d' ' -f1 > "$EVA.sha256"
 echo "EVA: $(du -h "$EVA" | cut -f1), sha256 $(cut -c1-12 "$EVA.sha256")..."
 
-# ------------------------------------------------------------------ 6. mmhg.env
-say "6/7 mmhg.env"
+# ------------------------------------------------------------------ 7. mmhg.env
+say "7/8 mmhg.env"
 cat > "$HERE/mmhg.env" <<EOF
 # scritto da setup.sh il $(date '+%Y-%m-%d %H:%M'): lo legge ./mmhg.sh
 export MMHG_HOME="$MMHG_HOME"
@@ -110,13 +121,13 @@ export MMHG_PY="$PY"
 EOF
 echo "scritto $HERE/mmhg.env (MMHG_HOME=$MMHG_HOME)"
 
-# ------------------------------------------------------------------ 7. prova del codice MMHG
-say "7/7 Prova del codice MMHG su un modello giocattolo (CPU, pochi secondi)"
+# ------------------------------------------------------------------ 8. prova del codice MMHG
+say "8/8 Prova del codice MMHG su un modello giocattolo (CPU, pochi secondi)"
 (cd "$HERE" && "$PY" tests/test_readouts.py) || die "la prova del codice non è passata: mandami l'output qui sopra."
 "$PY" - <<EOF
-import json, platform, subprocess, torch, detectron2
+import json, platform, subprocess, torch, detectron2, xformers
 info = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
-        "gpu": torch.cuda.get_device_name(0), "detectron2": detectron2.__version__,
+        "gpu": torch.cuda.get_device_name(0), "detectron2": detectron2.__version__, "xformers": xformers.__version__,
         "s2corr_commit": subprocess.check_output(["git", "-C", "$S2CORR", "rev-parse", "HEAD"], text=True).strip(),
         "mmhg_commit": subprocess.run(["git", "-C", "$HERE", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
 open("$MMHG_HOME/environment.json", "w").write(json.dumps(info, indent=1))

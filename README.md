@@ -24,7 +24,7 @@ cd mmhg-prereg
 ./setup.sh
 ```
 
-`setup.sh` crea un ambiente Python 3.10 separato, installa torch 2.0.0, S²-Corr al commit del piano, Detectron2 e scarica i pesi EVA02-CLIP-B-16. Mette tutto in `./work`. Se quel disco è piccolo, scegli un'altra cartella: `MMHG_HOME=/disco/grande ./setup.sh`. Alla fine prova il codice MMHG su un modello giocattolo e scrive `mmhg.env`, che i comandi successivi leggono. Si può rilanciare: rifà solo ciò che manca.
+`setup.sh` crea un ambiente Python 3.10 separato, installa torch 2.0.0, xformers 0.0.19 (serve all'attenzione di EVA-CLIP; `setup.sh` controlla sulla GPU che dia gli stessi numeri della formula esplicita), S²-Corr al commit del piano, Detectron2 e scarica i pesi EVA02-CLIP-B-16. Mette tutto in `./work`. Se quel disco è piccolo, scegli un'altra cartella: `MMHG_HOME=/disco/grande ./setup.sh`. Alla fine prova il codice MMHG su un modello giocattolo e scrive `mmhg.env`, che i comandi successivi leggono. Si può rilanciare: rifà solo ciò che manca.
 
 ## 2. Le run, in ordine
 
@@ -71,7 +71,7 @@ Qui sotto, che cosa fa ogni fase e che cosa guardare alla fine.
 
 ## 4. Se qualcosa va storto
 
-Rilancia lo stesso comando: riprende. Se si ferma di nuovo, mandami le ultime 30 righe del log (in `work/logs`) e l'uscita di `./mmhg.sh stato`. Per mandarmi i risultati di una fase usa `./mmhg.sh pacchetto`: crea uno zip con report, figure e tabelle, senza immagini di Cityscapes né pesi.
+Rilancia lo stesso comando: riprende. Se si ferma di nuovo, mandami le ultime 30 righe del log (in `work/logs`) e l'uscita di `./mmhg.sh stato`. Il messaggio «Please 'pip install apex'» si può ignorare: senza apex EVA-CLIP usa la LayerNorm di torch al posto di quella fusa, che calcola la stessa cosa. Per mandarmi i risultati di una fase usa `./mmhg.sh pacchetto`: crea uno zip con report, figure e tabelle, senza immagini di Cityscapes né pesi.
 
 Due cose non vanno fatte a mano: cambiare una soglia in `configs/prereg.yaml` dopo aver visto dei dati, e cancellare file in `work/runs/prereg_v1` per rifare una scelta già fissata (blocco del pilot, coppie di classi, sviluppo congelato).
 
