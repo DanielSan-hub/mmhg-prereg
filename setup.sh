@@ -57,6 +57,16 @@ if ! "$PY" -c "import torch, sys; sys.exit(torch.__version__ != '2.0.0+cu118')" 
 fi
 "$PY" -c "import torch; assert torch.cuda.is_available(), 'torch non vede la GPU'; print('torch', torch.__version__, '| GPU', torch.cuda.get_device_name(0))" \
   || die "torch non vede la GPU: controlla il driver (nvidia-smi) e riprova."
+# cuDNN opens NVRTC as "libnvrtc.so", a name the torch 2.0.0 wheels do not ship: without it torch aborts at the first
+# convolution in benchmark mode (details in scripts/check_cudnn.py). A link next to the cuDNN libraries fixes it.
+if ! CUDNN_DIR=$("$PY" "$HERE/scripts/check_cudnn.py" --link); then
+  echo "La build di torch non contiene NVRTC: lo installo da PyPI (nvidia-cuda-nvrtc-cu11 11.8.89)"
+  uv pip install --python "$PY" --no-deps "nvidia-cuda-nvrtc-cu11==11.8.89"
+  CUDNN_DIR=$("$PY" "$HERE/scripts/check_cudnn.py" --link) || die "NVRTC resta invisibile a cuDNN: mandami l'output qui sopra."
+fi
+# the same search path for every later step (mmhg.env exports it too)
+[ -z "$CUDNN_DIR" ] || export LD_LIBRARY_PATH="$CUDNN_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+"$PY" "$HERE/scripts/check_cudnn.py" || die "le convoluzioni di cuDNN non funzionano su questa GPU: mandami l'output qui sopra."
 
 # ------------------------------------------------------------------ 3. S²-Corr
 say "3/8 S²-Corr al commit $S2CORR_COMMIT"
@@ -126,6 +136,9 @@ cat > "$HERE/mmhg.env" <<EOF
 export MMHG_HOME="$MMHG_HOME"
 export MMHG_PY="$PY"
 EOF
+if [ -n "$CUDNN_DIR" ]; then  # where cuDNN finds libnvrtc.so (see step 2)
+  echo "export LD_LIBRARY_PATH=\"$CUDNN_DIR\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\"" >> "$HERE/mmhg.env"
+fi
 echo "scritto $HERE/mmhg.env (MMHG_HOME=$MMHG_HOME)"
 
 # ------------------------------------------------------------------ 8. prova del codice MMHG
@@ -134,6 +147,7 @@ say "8/8 Prova del codice MMHG su un modello giocattolo (CPU, pochi secondi)"
 "$PY" - <<EOF
 import json, platform, subprocess, torch, detectron2, xformers
 info = {"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
         "gpu": torch.cuda.get_device_name(0), "detectron2": detectron2.__version__, "xformers": xformers.__version__,
         "s2corr_commit": subprocess.check_output(["git", "-C", "$S2CORR", "rev-parse", "HEAD"], text=True).strip(),
         "mmhg_commit": subprocess.run(["git", "-C", "$HERE", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
