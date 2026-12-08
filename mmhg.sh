@@ -54,6 +54,15 @@ exec > >(tee -a "$LOG") 2>&1
 echo "== fase $STAGE · $(date '+%Y-%m-%d %H:%M') · log: $LOG"
 cd "$HERE"
 
+case "$STAGE" in  # ogni fase dopo «dati» ha bisogno del manifest che «dati» scrive alla fine
+  prova|base|regioni|pilota|margine|completo|verifica)
+    MAN="$("$PY" -c "import sys; sys.path.insert(0, sys.argv[1]); from mmhg.config import load_yaml; print(load_yaml(sys.argv[2])['paths']['manifest'])" "$HERE" "$CFG")"
+    if [ ! -f "$MAN" ]; then
+      echo "La fase dati non è finita (manca $MAN). Lancia prima ./mmhg.sh dati e guarda il suo messaggio finale."
+      exit 1
+    fi ;;
+esac
+
 case "$STAGE" in
 dati)
   CS="$MMHG_HOME/data/cityscapes"

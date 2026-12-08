@@ -43,6 +43,8 @@ printf 'export MMHG_HOME="%s"\nexport MMHG_PY="%s"\n' "$H" "$WORK/fakepy" > "$WO
 export MMHG_CONFIG="$H/fake.yaml"
 cd "$WORK"
 st() { echo; echo "######## ./mmhg.sh $*"; }
+st "prova (before dati: must refuse, no manifest yet)"
+if ./mmhg.sh prova; then echo "FAIL: prova started without the manifest"; exit 1; fi
 st dati;     ./mmhg.sh dati
 st prova;    ./mmhg.sh prova
 st base;     ./mmhg.sh base
