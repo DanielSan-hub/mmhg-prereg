@@ -148,7 +148,7 @@ pilota)
   echo "Report: $OUT/pilot/report.md (figura: $OUT/pilot/figure_scatter.png)"
   case "$d" in
     "ERRORE NEL CODICE")
-      echo "Il controllo del codice non è passato: non andare avanti. Lancia ./mmhg.sh pacchetto e mandami lo zip."
+      echo "Il controllo del codice non è passato: non andare avanti. Mandami queste righe e la tabella di ./mmhg.sh diagnosi (lanciala se non l'hai già fatto)."
       exit 1 ;;
     "REGOLE NON APPLICABILI")
       echo "La preregistrazione non decide questo caso: scrivimi con il report prima di andare avanti." ;;
