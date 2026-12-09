@@ -29,6 +29,9 @@ Optional steps, after E1 (never part of the oracle library nor of the plan's dec
   python scripts/run.py collect_ov        --config C   # larger test vocabulary on SOURCE images (measure only)
   python scripts/run.py ov_report         --config C
 
+Exploratory, after the margin check of 2026-12-09 (outside the preregistration, decides nothing in it):
+  python scripts/run.py class_gate        --config C   # do per-class gains repeat between halves of V?
+
 Options: --weights PATH overrides base.weights ("" = head from scratch, EVA
 pretrained: plumbing checks only). --dry-run runs every step on a few images /
 steps into <out>/dryrun and stamps every report DRY-RUN (not a result).
@@ -897,6 +900,79 @@ def cmd_e1_report(cfg, a):
                 print(f"extras not reported for {v}: {err}")
         e1.write(res, str(od / f"e1_{v.replace(':', '_')}"), synthetic=False, banner=banner(cfg))
         print(v, res["decision"], f"margin {res['margin_pts']:.2f}", "(dry run, not a result)" if cfg["_dry"] else "")
+
+
+def cmd_class_gate(cfg, a):
+    """Do per-class gains repeat? Exploratory check added on 2026-12-09, after the margin check's STOP; it is NOT
+    part of the preregistration and decides nothing in it.
+
+    The margin check found that per-image preferences among the candidates are noise. A choice per class sums
+    hundreds of images instead. On V, for each evaluation variant, the images are split at random into two halves
+    (many times); each candidate's IoU per class is computed on each half from the stored confusion matrices, and
+    the gains over the base are compared between the halves. Reported: their correlation, how often a class's
+    best candidate is the same in both halves against chance, and the per-class gains on the whole of V.
+    The per-class best IoUs come from different candidates, so their mean is an optimistic ceiling, not a
+    segmentation that one model produces; its transferred value (classes assigned on one half, scored on the other)
+    is reported against the best fixed candidate chosen the same way."""
+    from mmhg.evaluation import iou_from_conf
+    from mmhg.utility import UtilityTable
+    od = out_dir(cfg)
+    t = UtilityTable.load(str(od / "utilities"))
+    names = source_names(cfg)
+    n_split = 100 if cfg["_dry"] else 1000
+    pct = lambda x: (float(np.nanmean(x)), float(np.nanpercentile(x, 2.5)), float(np.nanpercentile(x, 97.5)))
+    res, L = {"note": "exploratory, outside the preregistration", "n_splits": n_split, "variants": {}}, []
+    L.append("Scelta per classe: i guadagni per classe si ripetono fra due metà di V? "
+             "(controllo esplorativo, fuori dalla preregistrazione)")
+    for v in cfg["utilities"]["variants"]:
+        imgs, _, cands, _, CM = t.matrix("V", v)
+        if cands[0] != "0":
+            raise ValueError(f"the base (candidate 0) is missing from the utilities of {v}")
+        n, J, C = len(imgs), len(cands), CM.shape[-1]
+        rng = np.random.default_rng(0)
+
+        def ious(rows):
+            tot = CM[rows].sum(0)                                        # [J, C, C]
+            return 100.0 * np.stack([iou_from_conf(tot[j]) for j in range(J)])   # [J, C], IoU points
+
+        full = ious(np.arange(n))
+        r_s, agree, chance, ceil_t = [], [], [], []
+        for _ in range(n_split):
+            perm = rng.permutation(n)
+            i1, i2 = ious(perm[: n // 2]), ious(perm[n // 2:])
+            g1, g2 = (i1[1:] - i1[0]).ravel(), (i2[1:] - i2[0]).ravel()
+            ok = np.isfinite(g1) & np.isfinite(g2)
+            if ok.sum() >= 3 and g1[ok].std() > 0 and g2[ok].std() > 0:
+                r_s.append(float(np.corrcoef(g1[ok], g2[ok])[0, 1]))
+            cls = [c for c in range(C) if np.isfinite(i1[:, c]).all() and np.isfinite(i2[:, c]).all()]
+            if not cls:
+                continue
+            b1 = np.array([int(np.argmax(i1[:, c])) for c in cls])
+            b2 = np.array([int(np.argmax(i2[:, c])) for c in cls])
+            agree.append(float(np.mean(b1 == b2)))
+            chance.append(float(np.sum(np.bincount(b1, minlength=J) * np.bincount(b2, minlength=J))) / len(cls) ** 2)
+            fixed = int(np.argmax(i1[:, cls].mean(1)))                   # best fixed candidate on the first half
+            ceil_t.append(float(np.mean([i2[b, c] for b, c in zip(b1, cls)]) - i2[fixed, cls].mean()))
+        r_m, a_m, c_m, t_m = pct(r_s), pct(agree), float(np.mean(chance)), pct(ceil_t)
+        gains = full[1:] - full[0]
+        res["variants"][v] = {"n_images": n, "candidates": cands, "classes": names[:C],
+                              "gain_correlation_between_halves": r_m, "same_best_per_class": a_m,
+                              "same_best_by_chance": c_m, "transferred_optimistic_ceiling_pts": t_m,
+                              "iou_full_V": full.tolist()}
+        L.append(f"variante {v}, V: {n} immagini, {C} classi, {J - 1} adattatori, {n_split} divisioni in due metà")
+        L.append(f"  correlazione dei guadagni sulla base fra le due metà: {r_m[0]:.2f} (95%: {r_m[1]:.2f} … {r_m[2]:.2f})")
+        L.append(f"  stesso candidato migliore per classe nelle due metà: {a_m[0]:.2f} (atteso per caso {c_m:.2f})")
+        L.append(f"  tetto ottimistico per classe meno il miglior fisso, sull'altra metà: {t_m[0]:+.2f} punti "
+                 f"(95%: {t_m[1]:+.2f} … {t_m[2]:+.2f})")
+        L.append("  guadagni per classe su tutta V (punti di IoU sulla base):")
+        w = max(len(s) for s in names[:C])
+        L.append("    " + " " * w + "".join(f"{c:>10}" for c in cands[1:]))
+        for c in range(C):
+            L.append(f"    {names[c]:<{w}}" + "".join(f"{gains[j, c]:>+10.2f}" for j in range(J - 1)))
+    _write_json(od / "class_gate.json", res)
+    (od / "class_gate.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+    print(f"class gate: {od / 'class_gate.md'}" + (" (dry run, not a result)" if cfg["_dry"] else ""))
 
 
 # =====================================================================================================

@@ -21,8 +21,9 @@ Fasi, in quest'ordine (dettagli nel README):
   base       addestra la base S²-Corr solo su T (ore; riprende se si interrompe)
   regioni    controllo E0, coppie (c, k) e regioni sulle sonde, anteprime da guardare
   pilota     pilot di 48 ore: J prevede E? (adattatore combo_s0, un blocco)
-  diagnosi   solo se il pilot dice ERRORE NEL CODICE: differenze centrali e J rifatte in due modi (circa 2 minuti)
+  diagnosi   solo se il pilot dice ERRORE NEL CODICE: differenze centrali e J rifatte in due modi (qualche minuto)
   margine    controllo del margine (E1) con il controllo del rumore obbligatorio
+  classi     dopo il margine, esplorativo e fuori dalla preregistrazione: i guadagni per classe si ripetono? (secondi)
   completo   esperimento completo: adattatori, firme, selettori, test per blocco, sviluppo congelato
   verifica   apre Cityscapes val UNA volta e scrive il report finale
   stato      cosa è fatto e cosa viene dopo
@@ -45,7 +46,7 @@ long_stage_hint() {
 
 case "$STAGE" in
   aiuto|help|-h|--help) aiuto; exit 0 ;;
-  dati|prova|base|regioni|pilota|diagnosi|margine|completo|verifica|stato|pacchetto) ;;
+  dati|prova|base|regioni|pilota|diagnosi|margine|classi|completo|verifica|stato|pacchetto) ;;
   *) echo "Fase sconosciuta: $STAGE"; aiuto; exit 1 ;;
 esac
 
@@ -56,7 +57,7 @@ echo "== fase $STAGE · $(date '+%Y-%m-%d %H:%M') · log: $LOG"
 cd "$HERE"
 
 case "$STAGE" in  # ogni fase dopo «dati» ha bisogno del manifest che «dati» scrive alla fine
-  prova|base|regioni|pilota|diagnosi|margine|completo|verifica)
+  prova|base|regioni|pilota|diagnosi|margine|classi|completo|verifica)
     MAN="$("$PY" -c "import sys; sys.path.insert(0, sys.argv[1]); from mmhg.config import load_yaml; print(load_yaml(sys.argv[2])['paths']['manifest'])" "$HERE" "$CFG")"
     if [ ! -f "$MAN" ]; then
       echo "La fase dati non è finita (manca $MAN). Lancia prima ./mmhg.sh dati e guarda il suo messaggio finale."
@@ -160,6 +161,11 @@ diagnosi)
   [ -f "$OUT/pilot/block_choice.json" ] || { echo "Il pilot non è ancora partito: lancia prima ./mmhg.sh pilota."; exit 1; }
   run pilot_diag
   echo "Diagnosi: $OUT/pilot/diagnosis.md (entra anche nello zip di ./mmhg.sh pacchetto)"
+  ;;
+
+classi)
+  [ -f "$OUT/utilities.csv" ] || { echo "Mancano le misure del margine: lancia prima ./mmhg.sh margine."; exit 1; }
+  run class_gate
   ;;
 
 margine)

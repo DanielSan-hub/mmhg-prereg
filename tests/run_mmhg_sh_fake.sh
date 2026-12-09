@@ -50,6 +50,8 @@ st prova;    ./mmhg.sh prova
 st "prova (again: must start from scratch, the dry freeze must not refuse)"; ./mmhg.sh prova
 st base;     ./mmhg.sh base
 st regioni;  ./mmhg.sh regioni
+st "classi (before margine: must refuse, no utilities yet)"
+if ./mmhg.sh classi; then echo "FAIL: classi ran without the margin utilities"; exit 1; fi
 st "margine (before pilota: must refuse, the pilot has no outcome yet)"
 if ./mmhg.sh margine; then echo "FAIL: margine started before the pilot"; exit 1; fi
 st pilota;   ./mmhg.sh pilota
@@ -62,6 +64,8 @@ st "margine (must refuse: the pilot reports a code error)"
 if ./mmhg.sh margine; then echo "FAIL: margine started after a pilot code error"; exit 1; fi
 cp "$W/pilot_decision.bak" "$OUT/pilot/decision.json"
 st margine;  ./mmhg.sh margine
+st classi;   ./mmhg.sh classi
+[ -f "$OUT/class_gate.md" ] || { echo "FAIL: no class_gate.md"; exit 1; }
 d=$("$REALPY" -c "import json; print(json.load(open('$OUT/e1_clean.json'))['decision'])")
 if [ "$d" != CONTINUE ]; then
   st "completo (must refuse: margin check says $d)"

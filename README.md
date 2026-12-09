@@ -59,6 +59,8 @@ Qui sotto, che cosa fa ogni fase e che cosa guardare alla fine.
 
 **margine.** Addestra gli altri tre adattatori del seme 0 e misura, sulla parte V, quanto l'oracolo per immagine supera il miglior candidato fisso. Il controllo del rumore è obbligatorio (approvato il 6 dicembre) e il comando lo registra prima di raccogliere i dati. Se la decisione non è CONTINUE, l'esperimento completo non parte.
 
+**classi** (esplorativo, aggiunto il 9 dicembre dopo lo STOP del margine, fuori dalla preregistrazione: non decide niente in essa). Rilegge le matrici di confusione già salvate dal margine, senza GPU, e chiede se i guadagni per classe degli adattatori si ripetono fra due metà di V scelte a caso, mille volte. Scrive `work/runs/prereg_v1/class_gate.md`. Il valore medio dei migliori per classe viene da candidati diversi, quindi è un tetto ottimistico, non una segmentazione che un solo modello produce.
+
 **completo.** Addestra il secondo seme di ogni famiglia e gli adattatori haze e JPEG, che entrano solo nella verifica. Calcola le firme (E a due intensità, E su una partizione casuale, J per blocco se il pilot l'ha tenuta), raccoglie i dati di sviluppo, addestra i selettori con l'esclusione di una famiglia alla volta, esegue il test per blocco e congela lo sviluppo: da lì in poi nessun file che fissa una scelta può cambiare.
 
 **verifica.** Ti chiede di scrivere APRI, perché Cityscapes val si apre una volta sola. Se un file dello sviluppo è cambiato dopo il congelamento, si rifiuta. Il report finale è `work/runs/prereg_v1/final/report.md`: le due ipotesi, ogni confronto con il suo intervallo di confidenza ed esito (positivo, negativo o inconcludente), il danno sulle 12 classi mai annotate, i falsi positivi e i costi.
