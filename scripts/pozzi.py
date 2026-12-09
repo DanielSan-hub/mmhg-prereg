@@ -216,14 +216,21 @@ class AdverseItems:
 
 
 def _register_rule(od: Path, rule: dict) -> str:
+    """rule.json is written before any image of V is read. It may still change while no image of V has been measured
+    (the old one is kept aside); once rows.jsonl holds a measurement, a different rule is refused."""
     sha = _sha(rule)
     rp = od / "rule.json"
     if rp.exists():
         old = json.loads(rp.read_text())
-        if old["sha"] != sha:
-            sys.exit(f"{rp}: la regola registrata ({old['sha']}) è diversa da quella del codice ({sha}). Una regola "
-                     "non si cambia dopo aver iniziato a misurare: decide l'utente.")
-        return sha
+        if old["sha"] == sha:
+            return sha
+        rows = od / "rows.jsonl"
+        if rows.exists() and any(x.strip() for x in rows.read_text().splitlines()):
+            sys.exit(f"{rp}: la regola registrata ({old['sha']}) è diversa da quella del codice ({sha}) e ci sono già "
+                     "immagini di V misurate. Una regola non si cambia dopo i dati: decide l'utente.")
+        arch = od / f"rule_superseded_{time.strftime('%Y%m%d_%H%M%S')}.json"
+        os.replace(rp, arch)
+        print(f"[misura] regola cambiata prima di misurare qualsiasi immagine di V; la precedente è in {arch.name}")
     R._write_json(rp, {"rule": rule, "sha": sha, "written_at": _now(), "code": R.git_rev(str(ROOT)),
                        "note": "scritta prima di leggere qualsiasi immagine di V"})
     print(f"[misura] regola registrata prima dei dati: {rp} ({sha})")
@@ -311,7 +318,7 @@ def cmd_misura(cfg, a):
                 t0 = time.time()
                 geom = S.window_geometry(model)
                 calib = S.calibrate(B.predict, model, _LazyImages(cfg["paths"]["cityscapes_root"], probes),
-                                    rule["tau_factor"], rule["k_neurons"], seed=0)
+                                    rule["tau_factor"], rule["k_neurons"], seed=0, emerge_share=rule["emerge_share"])
                 calib["windows"] = len(geom["coords"]) if geom else None
                 R._write_json(cp, {"key": key, "calib": _calib_to_json(calib), "written_at": _now(),
                                    "note": "sonde P (immagini pulite di T): nessuna immagine di V letta"})
@@ -321,7 +328,8 @@ def cmd_misura(cfg, a):
             ls = calib["lstar"]
             sig = calib["calls_per_forward"]
             first = sig[0][0] if sig and sig[0] else None
-            print(f"[misura] blocco l* = {ls}, pozzi sul pulito {100 * calib['sink_fraction'][ls]:.2f}% dei token, "
+            print(f"[misura] blocco l* = {ls} (comparsa al blocco {calib.get('emerge')}), pozzi sul pulito "
+                  f"{100 * calib['sink_fraction'][ls]:.2f}% dei token, "
                   f"picco/mediana {calib['peak_over_median'][ls]:.1f}; encoder per immagine (blocco, [finestre, "
                   f"token]): {first}{' e altre forme' if len(sig) > 1 else ''}; finestre ufficiali "
                   f"{calib.get('windows')}")

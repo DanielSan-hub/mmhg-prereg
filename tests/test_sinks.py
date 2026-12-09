@@ -80,6 +80,49 @@ def test_geometry():
     assert S.sink_pixel_mask(torch.zeros(3, 16, dtype=torch.bool), geom) is None
 
 
+def test_neurons_only_up_to_emergence():
+    """Sinks are born in block 1 (planted neuron 0); a block-3 neuron reacts even more strongly to them, and another
+    block-3 neuron makes a few more sinks, so block 3 has the most. Calibration must still pick neurons only in
+    blocks <= the emergence block (1), the planted one among them (searching up to l* = 3 would not)."""
+    from types import SimpleNamespace
+    torch.manual_seed(0)
+    d, h = 6, 8
+    blocks = nn.ModuleList([Blk(d, h) for _ in range(4)])
+    u = torch.zeros(d); u[0] = 1.0
+    v = torch.zeros(d); v[1] = 1.0
+    with torch.no_grad():
+        for b in blocks:
+            b.mlp[0].weight.mul_(0.1); b.mlp[2].weight.mul_(0.1)
+        blocks[1].mlp[0].weight[0] = 4.0 * u; blocks[1].mlp[0].bias[0] = -4.0      # fires where x[0] > 1
+        blocks[1].mlp[2].weight[:, 0] = 40.0 * v                                     # writes a large vector
+        blocks[3].mlp[0].weight[0] = 5.0 * v; blocks[3].mlp[0].bias[0] = -20.0      # reacts to the sinks, strongly
+        w = torch.zeros(d); w[2] = 1.0
+        z = torch.zeros(d); z[3] = 1.0
+        blocks[3].mlp[0].weight[1] = 4.0 * w; blocks[3].mlp[0].bias[1] = -4.0       # late sinks where x[2] > 1
+        blocks[3].mlp[2].weight[:, 1] = 40.0 * z
+    vis = SimpleNamespace(blocks=blocks)
+    model = SimpleNamespace(sem_seg_head=SimpleNamespace(predictor=SimpleNamespace(clip_model=SimpleNamespace(visual=vis))))
+
+    def predict_fn(m, img):
+        x = torch.from_numpy(img)
+        for b in blocks:
+            x = b(x)
+
+    rng = np.random.default_rng(0)
+    imgs = []
+    for _ in range(6):
+        x = rng.normal(0, 0.6, (2, 17, d)).astype(np.float32)
+        hot = rng.choice(16, 2, replace=False) + 1
+        x[:, hot, 0] = 1.8                       # not high-norm yet; the planted neuron turns them into sinks in block 1
+        late = [k for k in range(1, 17) if k not in set(hot.tolist())][:1]
+        x[:, late, 2] = 1.8                      # one more per window, made a sink only in block 3
+        imgs.append(x)
+    cal = S.calibrate(predict_fn, model, imgs, tau_factor=3.0, k=4, seed=0)
+    assert cal["lstar"] == 3 and cal["emerge"] == 1, (cal["lstar"], cal["emerge"], cal["sink_fraction"])
+    assert set(cal["neurons"]) <= {0, 1} and 0 in cal["neurons"].get(1, []), cal["neurons"]
+    assert set(cal["control"]) == set(cal["neurons"])
+
+
 def _rows(gain_cls, sinks_up, n=30, C=4, seed=0):
     """Synthetic rows: base confusion with some errors; cls fixes `gain_cls` of the errors under the adverse versions."""
     rng = np.random.default_rng(seed)

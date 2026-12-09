@@ -21,8 +21,10 @@ Definitions fixed before any V image is read (RULE, written to rule.json by scri
   * sink token at block l: patch-token output norm > TAU_FACTOR x the median patch norm of block l on the clean
     calibration images (the probes P, from T);
   * measured block l*: the block with the largest sink fraction on the calibration images;
-  * register neurons: inputs of the last Linear of the MLP of blocks <= l*, ranked by how much higher their
-    activation is on calibration sink tokens than on the other patches (z-score), top K.
+  * emergence block e: the first block whose sink fraction reaches EMERGE_SHARE of the largest one (sinks are
+    born there); as in Jiang et al. (NeurIPS 2025), register neurons are searched only up to that block;
+  * register neurons: inputs of the last Linear of the MLP of blocks <= e, ranked by how much higher their
+    activation is on calibration sink tokens of block e than on the other patches (z-score), top K.
 """
 from __future__ import annotations
 
@@ -42,6 +44,7 @@ RULE = {
     "version": "pozzi_v1",
     "tau_factor": 3.0,
     "k_neurons": 10,
+    "emerge_share": 0.5,         # neurons searched in blocks <= the first block with >= 50% of the max sink fraction
     "conditions": CONDITIONS,
     "primary_fix": "cls",
     "control": "rand",
@@ -247,7 +250,7 @@ def resize_nearest(a: np.ndarray, H: int, W: int) -> np.ndarray:
 # ------------------------------------------------------------------ calibration (clean source images only)
 @torch.no_grad()
 def calibrate(predict_fn, model, images: Sequence[np.ndarray], tau_factor: float, k: int, seed: int = 0,
-              log=print) -> Dict:
+              log=print, emerge_share: float = 0.5) -> Dict:
     """Thresholds per block, measured block l*, register neurons and random control neurons, from clean images.
     predict_fn(model, img) runs the official inference (s2corr_bridge.predict)."""
     blocks = visual_blocks(model)
@@ -280,12 +283,14 @@ def calibrate(predict_fn, model, images: Sequence[np.ndarray], tau_factor: float
            "neurons": {}, "control": {}, "hookable": {}}
     hookable = {i: mlp_out_linear(blocks[i]) is not None for i in order}
     res["hookable"] = hookable
-    cand = [i for i in order if i <= lstar and hookable[i]]
+    emerge = min(i for i in order if frac[i] >= emerge_share * frac[lstar]) if frac[lstar] > 0 else lstar
+    res["emerge"] = int(emerge)
+    cand = [i for i in order if i <= emerge and hookable[i]]
     if frac[lstar] <= 0 or not cand:
         log(f"[calibra] nessun pozzo sul pulito (frazione massima {frac[lstar]:.4f}) o nessun MLP agganciabile: "
             "correzione non applicabile")
         return res
-    # second pass: activations of the candidate blocks, sink positions from block l* of the same forward
+    # second pass: activations of the candidate blocks, sink positions from the emergence block of the same forward
     rec = NormRecorder(blocks)
     act = ActRecorder(blocks, cand)
     acc = {i: None for i in cand}
@@ -296,9 +301,9 @@ def calibrate(predict_fn, model, images: Sequence[np.ndarray], tau_factor: float
             rec.active = act.active = False
             v, _ = rec.take()
             a = act.take()
-            if lstar not in v:
+            if emerge not in v:
                 continue
-            sink = (v[lstar] > tau[lstar])                                 # [L, N] cpu
+            sink = (v[emerge] > tau[emerge])                               # [L, N] cpu
             for i in cand:
                 if i not in a or a[i].shape[0] != sink.shape[0] or a[i].shape[1] != sink.shape[1] + 1:
                     continue
@@ -587,9 +592,9 @@ def to_markdown(res: Dict, calib: Dict, meta: Dict) -> str:
         L.append(f"DATI INCOMPLETI: {meta['incomplete']}. L'esito vale solo a dati completi.")
     nz = sum(len(v) for v in calib.get("neurons", {}).values())
     sf = calib["sink_fraction"].get(calib["lstar"], calib["sink_fraction"].get(str(calib["lstar"]), float("nan")))
-    L.append(f"Blocco misurato l* = {calib['lstar']} · soglia {meta.get('tau_factor')} × mediana sul pulito (sonde P) · "
-             f"pozzi sul pulito: {100 * float(sf):.2f}% dei token · neuroni corretti: {nz} nei blocchi "
-             f"{sorted(int(b) for b in calib.get('neurons', {}))}")
+    L.append(f"Blocco misurato l* = {calib['lstar']} (pozzi compaiono al blocco {calib.get('emerge', 'n.d.')}) · "
+             f"soglia {meta.get('tau_factor')} × mediana sul pulito (sonde P) · pozzi sul pulito: {100 * float(sf):.2f}% "
+             f"dei token · neuroni corretti: {nz} nei blocchi {sorted(int(b) for b in calib.get('neurons', {}))}")
     if meta.get("sizes"):
         L.append("Dimensioni delle immagini: " + ", ".join(f"{c} {v}" for c, v in meta["sizes"].items()))
     L.append("")

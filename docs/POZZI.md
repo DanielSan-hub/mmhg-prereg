@@ -30,8 +30,10 @@ ViT-B/16 addestrata su T, valutata su 19 classi (7 viste, 12 non viste).
 
 1. **Calibrazione** sulle 64 sonde P (immagini pulite di T): per ogni blocco dell'encoder la norma mediana dei
    token; un token è un pozzo se la sua norma supera 3 volte quella mediana. Il blocco misurato `l*` è quello con
-   più pozzi. I neuroni registro sono i 10 neuroni delle MLP dei blocchi fino a `l*` che si accendono di più sui
-   pozzi rispetto agli altri token.
+   più pozzi; il blocco di comparsa `e` è il primo con almeno metà dei pozzi di `l*`, cioè dove i pozzi nascono.
+   I neuroni registro sono i 10 neuroni delle MLP dei blocchi fino a `e` che si accendono di più sui pozzi del
+   blocco `e` rispetto agli altri token: come nel metodo pubblicato, si cercano solo dove i pozzi nascono, non
+   nei blocchi dopo, che li trasportano soltanto.
 2. **Misura**, per ogni immagine e versione, con quattro bracci:
    - `base`: il modello com'è;
    - `cls`: sui neuroni registro l'attivazione dei token di immagine va a 0 e il picco passa al token di classe
@@ -43,6 +45,9 @@ ViT-B/16 addestrata su T, valutata su 19 classi (7 viste, 12 non viste).
    l'originale, e più del controllo casuale?
 
 ## Regola di lettura (registrata in `rule.json` prima di leggere V)
+
+La regola si può ancora cambiare finché nessuna immagine di V è stata misurata (la vecchia resta da parte); dopo, il
+codice la rifiuta.
 
 G è il guadagno medio di mIoU-19 di `cls` sulle quattro versioni avverse, G0 il suo effetto sull'originale, D è G
 meno il guadagno di `rand`; intervalli al 95% con bootstrap per sequenza.

@@ -171,6 +171,8 @@ def main():
     res["rule_is_code_rule"] = rule["rule"] == S.RULE
     calib = json.loads((od / "calib.json").read_text())["calib"]
     res["calib_lstar"] = calib["lstar"]
+    res["calib_emerge"] = calib["emerge"]
+    res["neurons_up_to_emergence"] = all(int(b) <= calib["emerge"] for b in calib["neurons"])
     res["calib_neurons"] = calib["neurons"]
     res["planted_neuron_found"] = 0 in calib["neurons"].get("1", [])
     res["control_same_blocks"] = (sorted(calib["control"]) == sorted(calib["neurons"])
@@ -200,7 +202,16 @@ def main():
     res["control_keeps_sinks"] = bool(sf_rand > 0.5 * sf_base)
     res["has_colocation"] = all("err_in" in x["arms"]["base"] for x in rows)
     res["report_has_outcome"] = "ESITO:" in (od / "report.md").read_text()
-    # ---- a changed rule is refused
+    # ---- before any V measurement the rule may still change (the old one is kept aside), after it may not
+    tmp = out / "rule_change"; tmp.mkdir()
+    (tmp / "rule.json").write_text(json.dumps({"rule": {"x": 1}, "sha": "000000000000"}))
+    try:
+        pozzi._register_rule(tmp, S.RULE)
+        res["rule_change_before_data_ok"] = (json.loads((tmp / "rule.json").read_text())["rule"] == S.RULE
+                                             and len(list(tmp.glob("rule_superseded_*.json"))) == 1)
+    except SystemExit as e:
+        res["rule_change_before_data_ok"] = f"exit: {e}"
+    # ---- a changed rule is refused once V rows exist
     rj = json.loads((od / "rule.json").read_text())
     rj2 = dict(rj, sha="000000000000")
     (od / "rule.json").write_text(json.dumps(rj2))
