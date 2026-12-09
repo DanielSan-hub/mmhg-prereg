@@ -86,6 +86,8 @@ dati)
 
 prova)
   # Tutto a secco, con la testa non addestrata (--weights ""): verifica il codice sulla GPU, non produce risultati.
+  # Riparte sempre da zero: le cartelle della prova non servono ad altro, e riusarle fa rifiutare il congelamento.
+  rm -rf "$OUT/dryrun" "$MMHG_HOME/base_T_local/dryrun"
   "$PY" scripts/train_base_T.py --config "$CFG" --dry-run          # 30 iterazioni: tempo e memoria della base
   run e0 --weights ""
   run profile --weights ""

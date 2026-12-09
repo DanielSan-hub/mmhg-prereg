@@ -47,6 +47,7 @@ st "prova (before dati: must refuse, no manifest yet)"
 if ./mmhg.sh prova; then echo "FAIL: prova started without the manifest"; exit 1; fi
 st dati;     ./mmhg.sh dati
 st prova;    ./mmhg.sh prova
+st "prova (again: must start from scratch, the dry freeze must not refuse)"; ./mmhg.sh prova
 st base;     ./mmhg.sh base
 st regioni;  ./mmhg.sh regioni
 st pilota;   ./mmhg.sh pilota

@@ -896,7 +896,7 @@ def cmd_e1_report(cfg, a):
                 res["extras"] = {"error": str(err)}
                 print(f"extras not reported for {v}: {err}")
         e1.write(res, str(od / f"e1_{v.replace(':', '_')}"), synthetic=False, banner=banner(cfg))
-        print(v, res["decision"], f"margin {res['margin_pts']:.2f}")
+        print(v, res["decision"], f"margin {res['margin_pts']:.2f}", "(dry run, not a result)" if cfg["_dry"] else "")
 
 
 # =====================================================================================================
@@ -1175,7 +1175,11 @@ def cmd_pilot_report(cfg, a):
     PL.write(res, str(od / "report"), banner=banner(cfg))
     _write_json(od / "decision.json", {"j_status": res["j_status"], "decision": res["decision"],
                                        "dry_run": cfg["_dry"], "at": time.strftime("%Y-%m-%d %H:%M:%S")})
-    print(f"PILOT: {res['decision']} (code check {'ok' if res['code_check']['passed'] else 'FAILED'})")
+    cc = res["code_check"]
+    check = {True: "ok", False: "FAILED"}.get(cc["passed"],
+                                             f"not run: no point with |J| >= {cfg['pilot']['min_abs_j']:g}, "
+                                             f"largest |J| {cc['max_abs_j']:.2g}")
+    print(f"PILOT{' (dry run, not a result)' if cfg['_dry'] else ''}: {res['decision']} (code check {check})")
     print(f"report: {od / 'report.md'}")
 
 

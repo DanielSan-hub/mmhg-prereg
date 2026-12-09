@@ -148,8 +148,12 @@ def main():
         def __init__(self):
             self.t = {}
             self.t_after_train = None
+            self.peak = self.peak_reserved = 0  # running max: Detectron2's metric writer resets the CUDA peaks
 
         def after_step(self):
+            if torch.cuda.is_available():
+                self.peak = max(self.peak, torch.cuda.max_memory_allocated())
+                self.peak_reserved = max(self.peak_reserved, torch.cuda.max_memory_reserved())
             it, s = self.trainer.iter, self.trainer.start_iter
             if it - s == WARMUP_ITERS or it == self.trainer.max_iter - 1 or (it % 1000 == 0 and it - s > WARMUP_ITERS):
                 self.t[it] = time.perf_counter()
@@ -200,8 +204,10 @@ def main():
                "est_hours_full_training": sec_per_iter * full_iters / 3600 if sec_per_iter else None,
                "final_eval_seconds": eval_s, "final_eval_images": len(v_ids),
                "est_hours_final_eval_full_V": (eval_s / len(v_ids) * len(m["splits"]["V"]) / 3600) if eval_s else None,
-               "peak_mem_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else None,
-               "peak_reserved_mb": torch.cuda.max_memory_reserved() / 2 ** 20 if torch.cuda.is_available() else None,
+               "peak_mem_mb": max(probe.peak, torch.cuda.max_memory_allocated()) / 2 ** 20
+               if torch.cuda.is_available() else None,
+               "peak_reserved_mb": max(probe.peak_reserved, torch.cuda.max_memory_reserved()) / 2 ** 20
+               if torch.cuda.is_available() else None,
                "gpu_total_mb": gpu_total,
                "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
                "final_eval_V": getattr(trainer, "_last_eval_results", None), "output_dir": str(local_out)}

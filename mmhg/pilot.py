@@ -70,7 +70,8 @@ def analyse(z: Dict[str, np.ndarray], meta: Dict, rules: Dict) -> Dict:
     rel = np.abs(fd[ok] - jfd[ok]) / np.abs(jfd[ok])
     code = {"n_points": int(ok.sum()), "max_rel_err": float(rel.max()) if len(rel) else float("nan"),
             "median_rel_err": float(np.median(rel)) if len(rel) else float("nan"),
-            "tolerance": float(rules["code_check_rel_tol"])}
+            "tolerance": float(rules["code_check_rel_tol"]),
+            "max_abs_j": float(np.nanmax(np.abs(jfd))) if np.isfinite(jfd).any() else float("nan")}
     # True = passed, False = failed, None = cannot be run (no point with |J| >= min_abs)
     code["passed"] = (bool(code["max_rel_err"] <= code["tolerance"]) if len(rel) else None)
 
@@ -97,7 +98,8 @@ def analyse(z: Dict[str, np.ndarray], meta: Dict, rules: Dict) -> Dict:
     elif code["passed"] is None:
         decision, j_status = "REGOLE NON APPLICABILI", "not_evaluable"
         reading = ("Il controllo del codice non si può fare: sulle immagini delle differenze centrali nessun punto ha "
-                   f"|J| ≥ {min_abs:g}. La preregistrazione non prevede questo caso, quindi non si decide in automatico: "
+                   f"|J| ≥ {min_abs:g} (il più grande è {code['max_abs_j']:.2g}). "
+                   "La preregistrazione non prevede questo caso, quindi non si decide in automatico: "
                    "va scelto se calcolare J (signatures.compute_j: true o false nel config) prima delle firme.")
     elif local_fail:
         decision, j_status = "SI TOGLIE J", "drop_local"
