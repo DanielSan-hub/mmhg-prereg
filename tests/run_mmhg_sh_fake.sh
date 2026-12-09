@@ -75,6 +75,8 @@ st "classi19 (again: resumes, nothing recomputed)"; TMUX=x ./mmhg.sh classi19 > 
 grep -q "V shift:mixed\] già completo" "$W/classi19_again.txt" || { echo "FAIL: classi19 did not resume"; exit 1; }
 st classi_testo; TMUX=x ./mmhg.sh classi_testo
 [ -f "$OUT/explore_text19/report_text19.md" ] || { echo "FAIL: no report_text19.md"; exit 1; }
+st confronti; ./mmhg.sh confronti
+[ -f "$OUT/explore_novelty.json" ] || { echo "FAIL: no explore_novelty.json"; exit 1; }
 d=$("$REALPY" -c "import json; print(json.load(open('$OUT/e1_clean.json'))['decision'])")
 if [ "$d" != CONTINUE ]; then
   st "completo (must refuse: margin check says $d)"

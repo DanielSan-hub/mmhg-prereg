@@ -195,7 +195,23 @@ def check_textinterp():
     print("text interpolation: ok")
 
 
+def check_novelty():
+    C, n = 6, 60
+    cands = ["0", "a"]
+    base = _cm_from(n, np.full(C, 0.6), C, seed=1, dump=C - 1)
+    good = _cm_from(n, np.where(np.arange(C) < 3, 0.9, 0.6), C, seed=2, dump=C - 1)
+    for better, expect in ((good, True), (base, False)):
+        cols = cands + ["seen_R", "seen_R_text", "entropy_R"]
+        V = {"cols": cols, "cands": cands, "groups": [f"g{i}" for i in range(n)], "fixed": "0",
+             "cms": np.stack([base, base, base, better, base], 1)}
+        r = K.novelty(V, ("seen_R",), "", n_boot=300)
+        assert r["new_part_holds"] is expect, r
+        assert r["routes"]["entropy_R"]["new_part_holds"] is False
+    print("novelty: ok")
+
+
 def main():
+    check_novelty()
     check_textinterp()
     check_stats_and_confusion()
     check_router()

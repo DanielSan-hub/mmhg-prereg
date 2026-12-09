@@ -35,6 +35,7 @@ Exploratory, after the margin check of 2026-12-09 (outside the preregistration, 
   python scripts/run.py classes19_report  --config C
   python scripts/run.py classes19_text    --config C   # 19 classes: per-class text-encoder strength (GPU)
   python scripts/run.py classes19_text_report --config C
+  python scripts/run.py classes19_compare --config C   # novelty reading of both (CPU, seconds)
 
 Options: --weights PATH overrides base.weights ("" = head from scratch, EVA
 pretrained: plumbing checks only). --dry-run runs every step on a few images /
@@ -1278,6 +1279,58 @@ def cmd_classes19_text_report(cfg, a):
     (od / "report_text19.md").write_text(md)
     print("\n".join(T.summary_lines(res, rd, diag)))
     print(f"report: {od / 'report_text19.md'}" + (" (dry run, not a result)" if cfg["_dry"] else ""))
+
+
+def cmd_classes19_compare(cfg, a):
+    """Novelty reading of the two exploratory 19-class studies (rule in mmhg/classes19.py, NOVELTY_TEXT): does a
+    label-free choice for the unseen classes beat the choices a reviewer already knows? CPU, saved files only."""
+    from mmhg import classes19 as K, textside as T
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    names19, _ = _c19_names(cfg)
+    C = len(names19)
+    tagv = lambda v: v.replace(":", "_")                                 # noqa: E731
+    nb = 200 if cfg["_dry"] else int(cfg["e1"]["bootstrap"])
+    Vids = split_ids(cfg, m, "V")
+    res, L = {"rule": K.NOVELTY_TEXT}, ["La parte nuova regge? (esplorativo, fuori dalla preregistrazione)"]
+    studies = [("adattatori", "explore_classes19", None, ("seen_R",), ""),
+               ("testo", "explore_text19", T, ("prior_u0+mix", "prior_u0.5+mix"), "+mix")]
+    for label, folder, mod, baselines, suffix in studies:
+        od = out_dir(cfg) / folder
+        if not (od / "assign_shift_mixed.json").exists() and not (od / "assign_clean.json").exists():
+            L.append(f"{label}: non ancora misurato")
+            continue
+        res[label] = {}
+        for v in cfg["utilities"]["variants"]:
+            ap = od / f"assign_{tagv(v)}.json"
+            if not ap.exists():
+                continue
+            asg = json.loads(ap.read_text())
+            routes, hashes = asg["routes"], asg["hashes"]
+            cands = list(asg["candidates"])
+            cols = cands + K.Router(routes).columns + ([f"{k}+mix" for k in routes] if suffix else [])
+            Vb = K.Block(od / f"V_{tagv(v)}", cols, len(cands), C,
+                         {"hashes": hashes, "assign_hash": _sha_json(routes), "split": "V", "variant": v,
+                          "vocabulary_size": C})
+            Rb = K.Block(od / f"R_{tagv(v)}", cands, len(cands), C,
+                         {"hashes": hashes, "assign_hash": None, "split": "R", "variant": v, "vocabulary_size": C})
+            R = Rb.arrays(split_ids(cfg, m, "R"))
+            totR = R["cms"].sum(0)
+            fixed = max(range(len(cands)), key=lambda j: (np.nan_to_num(K._miou(totR[j], range(C)), nan=-1.0), -j))
+            V = Vb.arrays(Vids)
+            V["fixed"] = cands[fixed]                                    # the best fixed candidate chosen on R
+            r = K.novelty(V, baselines, suffix, n_boot=nb)
+            res[label][v] = r
+            L.append(f"{label}, variante {v} (fisso scelto su R: {r['fixed']})")
+            for rc, d in r["routes"].items():
+                parts = [f"sul fisso {K._pm(d['vs_fixed']['delta'])} ({K._pm(d['vs_fixed']['lo'])} … {K._pm(d['vs_fixed']['hi'])})"]
+                parts += [f"su {b} {K._pm(d['vs_' + b]['delta'])} ({K._pm(d['vs_' + b]['lo'])} … {K._pm(d['vs_' + b]['hi'])})"
+                          for b in baselines if "vs_" + b in d]
+                L.append(f"  {rc}: " + "; ".join(parts))
+        main = res[label].get("shift:mixed")
+        if main is not None:
+            L.append(f"  {label}: parte nuova {'REGGE' if main['new_part_holds'] else 'NON REGGE'} (regola fissata prima dei dati)")
+    _write_json(out_dir(cfg) / "explore_novelty.json", res)
+    print("\n".join(L))
 
 
 def cmd_classes19_report(cfg, a):

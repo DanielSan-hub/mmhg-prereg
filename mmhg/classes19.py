@@ -368,6 +368,46 @@ def reading(res_by_variant: Dict[str, Dict], main: str = "shift:mixed") -> Dict:
     return {"per_variant": out, "verdict": verdict, "main_variant": main}
 
 
+NOVELTY_TEXT = ("Lettura aggiuntiva fissata il 9 dicembre 2026 verso le 22:50 UTC, prima di vedere i numeri, dopo un primo "
+                "controllo della letteratura. Scegliere per classe con le etichette delle classi viste esiste già negli insiemi "
+                "di modelli a classi chiuse (ClassWise-CRF, 2504.21491), e dividere viste e nuove a gruppi è il confronto che un "
+                "revisore chiede (FC-CLIP, ViLD). La parte nuova conta solo se una scelta senza etichette delle classi nuove "
+                "(seen_R_text o entropy_R) passa la regola principale e batte anche seen_R (adattatori) oppure entrambe le "
+                "scelte a gruppi prior_u0 e prior_u0.5 (testo), di almeno 0,5 punti con limite basso al 95% sopra zero. "
+                "Variante principale shift:mixed.")
+NOVEL = ("seen_R_text", "entropy_R")
+
+
+def novelty(V: Dict, baselines: Sequence[str], suffix: str, n_boot: int = 2000, seed: int = 0) -> Dict:
+    """Route-against-route comparisons on V (pooled 19-class mIoU, sequence bootstrap) for the novelty reading.
+    V: arrays of one variant with its columns; suffix "" (score routing) or "+mix" (text, one pass)."""
+    cols = list(V["cols"])
+    cands = list(V["cands"])
+    C = V["cms"].shape[-1]
+    f19 = lambda cm: _miou(cm, range(C))                                 # noqa: E731
+    tot = {c: V["cms"][:, cols.index(c)].sum(0) for c in cands}
+    fixed = max(cands, key=lambda c: (np.nan_to_num(f19(tot[c]), nan=-1.0), -cands.index(c))) if V.get("fixed") is None \
+        else V["fixed"]
+    out = {"fixed": fixed, "routes": {}}
+    for r in NOVEL:
+        rc = r + suffix
+        if rc not in cols:
+            continue
+        jr = cols.index(rc)
+        d = {"vs_fixed": conf_group_bootstrap(V["cms"][:, jr], V["cms"][:, cols.index(fixed)], V["groups"], f19,
+                                              n_boot=n_boot, seed=seed)}
+        for b in baselines:
+            if b in cols:
+                d[f"vs_{b}"] = conf_group_bootstrap(V["cms"][:, jr], V["cms"][:, cols.index(b)], V["groups"], f19,
+                                                    n_boot=n_boot, seed=seed)
+        ok = lambda x, t: x["delta"] >= t and x["lo"] > 0                 # noqa: E731
+        d["new_part_holds"] = bool(ok(d["vs_fixed"], 1.0) and all(ok(d[f"vs_{b}"], 0.5) for b in baselines if b in cols)
+                                   and all(b in cols for b in baselines))
+        out["routes"][rc] = d
+    out["new_part_holds"] = any(x["new_part_holds"] for x in out["routes"].values())
+    return out
+
+
 def _pm(x, nd=2):
     return "n.d." if x is None or not np.isfinite(x) else f"{x:+.{nd}f}"
 

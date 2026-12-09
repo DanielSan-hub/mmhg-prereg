@@ -26,6 +26,7 @@ Fasi, in quest'ordine (dettagli nel README):
   classi     dopo il margine, esplorativo e fuori dalla preregistrazione: i guadagni per classe si ripetono? (secondi)
   classi19   dopo il margine, esplorativo e fuori dalla preregistrazione: 19 classi e scelta per classe (GPU, circa un'ora)
   classi_testo dopo il margine, esplorativo e fuori dalla preregistrazione: quanto addestrare il testo, classe per classe (GPU, meno di un'ora)
+  confronti  dopo classi19 e classi_testo: la scelta senza etichette batte le scelte già note? (secondi)
   completo   esperimento completo: adattatori, firme, selettori, test per blocco, sviluppo congelato
   verifica   apre Cityscapes val UNA volta e scrive il report finale
   stato      cosa è fatto e cosa viene dopo
@@ -48,7 +49,7 @@ long_stage_hint() {
 
 case "$STAGE" in
   aiuto|help|-h|--help) aiuto; exit 0 ;;
-  dati|prova|base|regioni|pilota|diagnosi|margine|classi|classi19|classi_testo|completo|verifica|stato|pacchetto) ;;
+  dati|prova|base|regioni|pilota|diagnosi|margine|classi|classi19|classi_testo|confronti|completo|verifica|stato|pacchetto) ;;
   *) echo "Fase sconosciuta: $STAGE"; aiuto; exit 1 ;;
 esac
 
@@ -59,7 +60,7 @@ echo "== fase $STAGE · $(date '+%Y-%m-%d %H:%M') · log: $LOG"
 cd "$HERE"
 
 case "$STAGE" in  # ogni fase dopo «dati» ha bisogno del manifest che «dati» scrive alla fine
-  prova|base|regioni|pilota|diagnosi|margine|classi|classi19|classi_testo|completo|verifica)
+  prova|base|regioni|pilota|diagnosi|margine|classi|classi19|classi_testo|confronti|completo|verifica)
     MAN="$("$PY" -c "import sys; sys.path.insert(0, sys.argv[1]); from mmhg.config import load_yaml; print(load_yaml(sys.argv[2])['paths']['manifest'])" "$HERE" "$CFG")"
     if [ ! -f "$MAN" ]; then
       echo "La fase dati non è finita (manca $MAN). Lancia prima ./mmhg.sh dati e guarda il suo messaggio finale."
@@ -184,6 +185,10 @@ classi_testo)
   run classes19_text
   run classes19_text_report
   echo "Report: $OUT/explore_text19/report_text19.md"
+  ;;
+
+confronti)
+  run classes19_compare
   ;;
 
 margine)
