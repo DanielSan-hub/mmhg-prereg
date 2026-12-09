@@ -31,6 +31,8 @@ Optional steps, after E1 (never part of the oracle library nor of the plan's dec
 
 Exploratory, after the margin check of 2026-12-09 (outside the preregistration, decides nothing in it):
   python scripts/run.py class_gate        --config C   # do per-class gains repeat between halves of V?
+  python scripts/run.py classes19         --config C   # 19 classes: per-class gains, routing chosen on R (GPU)
+  python scripts/run.py classes19_report  --config C
 
 Options: --weights PATH overrides base.weights ("" = head from scratch, EVA
 pretrained: plumbing checks only). --dry-run runs every step on a few images /
@@ -973,6 +975,183 @@ def cmd_class_gate(cfg, a):
     (od / "class_gate.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
     print(f"class gate: {od / 'class_gate.md'}" + (" (dry run, not a result)" if cfg["_dry"] else ""))
+
+
+def _c19_names(cfg):
+    """The 19-class vocabulary and the indices of the 7 seen classes in it."""
+    with open(Path(cfg["paths"]["s2corr_repo"]) / cfg["vocabulary"]["full_json"]) as f:
+        names19 = [str(n) for n in json.load(f)]
+    seen = source_names(cfg)
+    if any(n not in names19 for n in seen):
+        sys.exit("the 19-class vocabulary must contain every source class name")
+    return names19, [names19.index(n) for n in seen]
+
+
+def _c19_setup(cfg):
+    """Candidates of the exploratory 19-class study: the base, the margin's four adapters, the same at strength 2."""
+    from mmhg.adapters import mixture_hash
+    lib = [c["id"] for c in cfg["adapters"]["library"]]
+    idx = _trained_index(cfg, lib)
+    comp = {c: idx[c]["hash"] for c in lib}
+    mix = {f"{c}@2": {c: 2.0} for c in lib}
+    hashes = {**comp, **{n: mixture_hash(w, comp) for n, w in mix.items()}}
+    return ["0"] + lib + list(mix), lib, mix, hashes
+
+
+def _c19_collect(cfg, path, split, variant, ids, cands, bank, model, lut, C, hashes, router=None, assign_hash=None,
+                 save_every=20):
+    """Per image: every candidate's 19-class confusion matrix and label-free class statistics; with a router, also
+    the confusion matrix of each routed segmentation. Resumable at the image level."""
+    import torch
+    from mmhg import classes19 as K, s2corr_bridge as B
+    cols = list(cands) + (router.columns if router is not None else [])
+    blk = K.Block(path, cols, len(cands), C, {"hashes": hashes, "assign_hash": assign_hash, "split": split,
+                                              "variant": variant, "vocabulary_size": C})
+    todo = [i for i in ids if not blk.has(i)]
+    tag = f"[19 classi {split} {variant}]"
+    if not todo:
+        print(f"{tag} già completo ({len(ids)} immagini)")
+        return blk
+    ds = EvalImages(todo, cfg["paths"]["cityscapes_root"], cfg["paths"]["cs7_labels"], variant,
+                    cfg["utilities"]["shift_seed"], lut=lut)
+    nw = n_workers()
+    dl = torch.utils.data.DataLoader(ds, batch_size=None, shuffle=False, num_workers=nw, collate_fn=_keep,
+                                     **({"prefetch_factor": 2} if nw > 0 else {}))
+    dev = next(model.parameters()).device
+    t0 = time.time()
+    for n, (iid, grp, img, lab) in enumerate(dl):
+        labt = torch.from_numpy(np.ascontiguousarray(lab)).to(dev)
+        cms = np.zeros((len(cols), C, C), np.int64)
+        st = np.zeros((len(cands), len(K.STATS), C))
+        if router is not None:
+            router.start()
+        for j, c in enumerate(cands):
+            bank.activate(c)
+            p = B.scores(model, img)
+            pred = p.argmax(0)
+            cms[j] = K.confusion_t(pred, labt, C)
+            st[j] = K.class_stats(p, pred)
+            if router is not None:
+                router.feed(c, p, pred)
+            del p, pred
+        bank.activate(None)
+        if router is not None:
+            pr = router.preds()
+            for k, name in enumerate(router.columns):
+                cms[len(cands) + k] = K.confusion_t(pr[name], labt, C)
+            router.start()
+        blk.add(iid, grp, cms, st)
+        if (n + 1) % save_every == 0:
+            blk.save()
+            print(f"{tag} {len(ids) - len(todo) + n + 1}/{len(ids)} immagini ({time.time() - t0:.0f}s)", flush=True)
+    blk.save()
+    print(f"{tag} {len(ids)}/{len(ids)} immagini ({time.time() - t0:.0f}s)", flush=True)
+    return blk
+
+
+def cmd_classes19(cfg, a):
+    """Exploratory, outside the preregistration (2026-12-09): per-class gains on 19 classes and per-class routing.
+    Order: text embeddings and label-free statistics on the probes P; R (both variants); assignments chosen on R
+    and written to files; only then V (both variants), with the routed segmentations. See mmhg/classes19.py."""
+    from mmhg import classes19 as K, s2corr_bridge as B
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    names19, seen = _c19_names(cfg)
+    C = len(names19)
+    cands, lib, mix, hashes = _c19_setup(cfg)
+    od = _pdir(cfg, "explore_classes19")
+    variants = list(cfg["utilities"]["variants"])
+    lut = B.trainid_lut(names19)
+    tagv = lambda v: v.replace(":", "_")                                 # noqa: E731
+    with guard(cfg):
+        model = load_model(cfg)
+        bank, _ = _load_bank(cfg, model, lib)
+        for name, w in mix.items():
+            bank.define_mixture(name, w)
+        B.set_vocabulary(model, names19)
+        try:
+            bank.activate(None)
+            emb = B.fixed_text_embeddings(model, names19).float().cpu().numpy()
+            np.savez_compressed(od / "text19.npz", names=np.array(names19), emb=emb)
+            pp = od / "probe_stats19.npz"
+            probes = _probe_ids(cfg, m)
+            ok = False
+            if pp.exists():
+                z = np.load(pp, allow_pickle=False)
+                ok = (list(z["cands"]) == cands and list(z["probe_ids"]) == list(probes)
+                      and str(z["hashes"]) == json.dumps(hashes, sort_keys=True))
+            if not ok:
+                ps = np.zeros((len(probes), len(cands), len(K.STATS), C))
+                for i, iid in enumerate(probes):
+                    img = B.load_pair(cfg["paths"]["cityscapes_root"], cfg["paths"]["cs7_labels"], iid)[0]
+                    for j, c in enumerate(cands):
+                        bank.activate(c)
+                        ps[i, j] = K.class_stats(B.scores(model, img))
+                    bank.activate(None)
+                np.savez_compressed(pp, stats=ps, cands=np.array(cands), probe_ids=np.array(list(probes)),
+                                    hashes=np.array(json.dumps(hashes, sort_keys=True)))
+                print(f"[19 classi P] statistiche senza etichette su {len(probes)} sonde")
+            Rids = split_ids(cfg, m, "R")
+            for v in variants:
+                _c19_collect(cfg, od / f"R_{tagv(v)}", "R", v, Rids, cands, bank, model, lut, C, hashes)
+            for v in variants:                     # frozen BEFORE any image of V is read
+                ap = od / f"assign_{tagv(v)}.json"
+                if ap.exists():
+                    old = json.loads(ap.read_text())
+                    if old["hashes"] != hashes or old["candidates"] != cands:
+                        sys.exit(f"{ap}: fixed with other adapters; delete the explore_classes19 folder to start over")
+                    continue
+                R = K.Block(od / f"R_{tagv(v)}", cands, len(cands), C,
+                            {"hashes": hashes, "assign_hash": None, "split": "R", "variant": v,
+                             "vocabulary_size": C}).arrays(Rids)
+                asg = K.choose_assignments(R["cms"], R["stats"], cands, seen, emb)
+                _write_json(ap, {**asg, "variant": v, "hashes": hashes, "n_images_R": len(Rids), "classes": names19,
+                                 "fixed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                 "note": "chosen on R before any image of V was read"})
+                print(f"[19 classi] scelte per classe fissate su R per {v}: {ap.name}")
+            Vids = split_ids(cfg, m, "V")
+            for v in variants:
+                asg = json.loads((od / f"assign_{tagv(v)}.json").read_text())
+                routes = {k: r for k, r in asg["routes"].items() if r is not None}
+                _c19_collect(cfg, od / f"V_{tagv(v)}", "V", v, Vids, cands, bank, model, lut, C, hashes,
+                             router=K.Router(routes), assign_hash=_sha_json(routes))
+        finally:
+            bank.activate(None)
+            B.set_vocabulary(model, source_names(cfg))
+
+
+def cmd_classes19_report(cfg, a):
+    from mmhg import classes19 as K
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    names19, seen = _c19_names(cfg)
+    C = len(names19)
+    cands, _, _, hashes = _c19_setup(cfg)
+    od = out_dir(cfg) / "explore_classes19"
+    tagv = lambda v: v.replace(":", "_")                                 # noqa: E731
+    pp = od / "probe_stats19.npz"
+    probe = None
+    if pp.exists():
+        z = np.load(pp, allow_pickle=False)
+        probe = {"stats": z["stats"], "cands": [str(c) for c in z["cands"]]}
+    res, asg = {}, {}
+    for v in cfg["utilities"]["variants"]:
+        ap = od / f"assign_{tagv(v)}.json"
+        if not ap.exists():
+            sys.exit(f"{ap} missing: run classes19 first")
+        asg[v] = json.loads(ap.read_text())
+        routes = {k: r for k, r in asg[v]["routes"].items() if r is not None}
+        R = K.Block(od / f"R_{tagv(v)}", cands, len(cands), C, {"hashes": hashes, "assign_hash": None, "split": "R",
+                                                               "variant": v, "vocabulary_size": C})
+        Vb = K.Block(od / f"V_{tagv(v)}", cands + K.Router(routes).columns, len(cands), C,
+                     {"hashes": hashes, "assign_hash": _sha_json(routes), "split": "V", "variant": v,
+                      "vocabulary_size": C})
+        res[v] = K.analyse(R.arrays(split_ids(cfg, m, "R")), Vb.arrays(split_ids(cfg, m, "V")), asg[v], names19, seen,
+                           probe_stats=probe, n_boot=200 if cfg["_dry"] else int(cfg["e1"]["bootstrap"]))
+    rd = K.reading(res)
+    _write_json(od / "report19.json", {"note": "exploratory, outside the preregistration", "results": res,
+                                       "reading": rd, "rule": K.RULE_TEXT})
+    (od / "report19.md").write_text(K.to_markdown(res, rd, asg, banner=banner(cfg)))
+    print("\n".join(K.summary_lines(res, rd)))
+    print(f"report: {od / 'report19.md'}" + (" (dry run, not a result)" if cfg["_dry"] else ""))
 
 
 # =====================================================================================================
