@@ -86,7 +86,8 @@ def save_signatures(path: str, sigs: Dict[str, Dict[str, np.ndarray]], meta: Dic
 #   E(alpha)       = m_Omega(theta + alpha D) - m_Omega(theta)             (measured: forward passes)
 #   J              = < grad_theta m_Omega(theta), D >                      (derivative: one backward per readout)
 #
-# z = logit of S²-Corr's final per-pixel score (s2corr_bridge.logit). theta = base weights of the LoRA
+# z = logit of S²-Corr's final per-pixel score (s2corr_bridge.readout_logits: 1 - p from the window logits,
+# not by subtraction, so z keeps float32 precision where p is close to 1). theta = base weights of the LoRA
 # layers (visual q/v projections). D = B A * scale. J is computed per transformer block (J_b) and the
 # total is their sum (additivity). Every quantity here is computed in eval mode, fp32 without TF32
 # (s2corr_bridge.exact_fp32, enforced before each readout), on the full-resolution output.
@@ -129,11 +130,14 @@ def readout_vector(z: torch.Tensor, slots: List[Slot]) -> torch.Tensor:
     return torch.stack([(flat[s.c, s.idx] - flat[s.k, s.idx]).mean() for s in slots])
 
 
-def _readouts_now(model, img, slot_groups, grad: bool = False):
+def _readouts_now(model, img, slot_groups, grad: bool = False, old_readout: bool = False):
+    """Readouts of the current weights. old_readout=True computes z = logit(p) with 1 - p by subtraction,
+    as before 2026-12-09 (only for the diagnosis of the pilot's code check)."""
     from . import s2corr_bridge as B
     B.require_exact_fp32()          # every E, J and central difference passes here
-    p = B.scores(model, img, grad=grad)
-    z = B.logit(p)
+    z = B.readout_logits(model, img, grad=grad, with_old=old_readout)
+    if old_readout:
+        z = z[1]
     return [readout_vector(z, sl) for sl in slot_groups]
 
 
@@ -161,7 +165,7 @@ def correction_stacks(bank, candidates: Sequence[str]) -> Dict[str, torch.Tensor
 
 
 def sensitivity_J(model, bank, img, slots: List[Slot], dstacks: Dict[str, torch.Tensor],
-                  at: Optional[Tuple[str, float]] = None) -> Tuple[np.ndarray, np.ndarray]:
+                  at: Optional[Tuple[str, float]] = None, old_readout: bool = False) -> Tuple[np.ndarray, np.ndarray]:
     """J per slot, candidate and block: [n_slots, n_candidates, n_blocks] (float64), and the readouts.
 
     The gradient of each readout with respect to the base weights of the LoRA layers is taken with
@@ -183,7 +187,7 @@ def sensitivity_J(model, bank, img, slots: List[Slot], dstacks: Dict[str, torch.
         else:
             bank.activate_scaled(at[0], at[1], None)
         with torch.enable_grad():
-            m = _readouts_now(model, img, [slots], grad=True)[0]
+            m = _readouts_now(model, img, [slots], grad=True, old_readout=old_readout)[0]
             for s in range(len(slots)):
                 gs = torch.autograd.grad(m[s], [origs[n] for n in names], retain_graph=s < len(slots) - 1,
                                          allow_unused=True)

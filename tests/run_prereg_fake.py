@@ -3,8 +3,9 @@
 
 What it checks: the plumbing of scripts/run.py (files, resumes, frozen choices, the margin-check gate,
 the verification lock, the guard on Cityscapes val), not any number. The fake model below goes through an
-`inference_sliding_window` decorated with @torch.no_grad() that opens torch.cuda.amp.autocast(), like the
-official code, so the gradient path through `__wrapped__` is exercised too. The chain runs twice: with J
+`inference_sliding_window` decorated with @torch.no_grad() that follows the official steps (windows, autocast
+around the head, canvas, resize), so the gradient path through `__wrapped__` and the readout's window logits
+are exercised too (tests/fake_s2corr.FakeSW). The chain runs twice: with J
 (signatures.compute_j: true) and without J (false), so both branches of the selector and of the final report
 are exercised. Numbers mean nothing.
 
@@ -17,8 +18,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 import torch
-import torch.nn.functional as F
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,26 +29,8 @@ import run  # noqa: E402
 from mmhg import s2corr_bridge as B  # noqa: E402
 from mmhg.guard import TargetAccessError  # noqa: E402
 from mmhg.manifest import CS7_NAMES as NAMES7, CS19_NAMES as NAMES19  # noqa: E402
-from fake_s2corr import FakeS2Corr  # noqa: E402
+from fake_s2corr import FakeSW  # noqa: E402
 from smoke_synthetic import make_dataset  # noqa: E402
-
-
-class FakeSW(FakeS2Corr):
-    """FakeS2Corr whose eval path is an @torch.no_grad() inference_sliding_window with autocast around the head."""
-    sliding_window = True
-
-    def forward(self, batched_inputs):
-        if not self.training and self.sliding_window:
-            return self.inference_sliding_window(batched_inputs)
-        return super().forward(batched_inputs)
-
-    @torch.no_grad()
-    def inference_sliding_window(self, batched_inputs):
-        x = torch.stack([b["image"].to(self.device) for b in batched_inputs])
-        with torch.cuda.amp.autocast():
-            out = self._logits(x)
-        h = batched_inputs[0].get("height", x.shape[-2]); w = batched_inputs[0].get("width", x.shape[-1])
-        return [{"sem_seg": F.interpolate(out.float(), size=(h, w), mode="bilinear", align_corners=False)[0].sigmoid()}]
 
 
 def fake_build_model(repo_root, config, weights, opts=(), device="cpu"):
@@ -149,7 +132,15 @@ def chain(out: Path, cs: Path, compute_j: bool) -> dict:
     res["pilot_block"] = step("pilot_block", cfg_path)
     res["pilot_measure"] = step("pilot_measure", cfg_path)
     res["pilot_measure_resume"] = step("pilot_measure", cfg_path)
+    # a partial file written with the readout used before 2026-12-09 (no tag) is recomputed, never reused
+    f0 = rd / "pilot" / "partial" / "000.npz"
+    z0 = dict(np.load(f0)); z0.pop("readout", None); np.savez(f0, **z0)
+    res["pilot_stale_partial_recomputed"] = step("pilot_measure", cfg_path) == "ok" and run._readout_of(f0) == B.READOUT
+    res["pilot_stale_partial_kept"] = any((rd / "pilot" / "superseded").glob("*/partial/000.npz"))
     res["pilot_report"] = step("pilot_report", cfg_path)
+    res["pilot_diag"] = step("pilot_diag", cfg_path)
+    dg = json.loads((rd / "pilot" / "diagnosis.json").read_text())
+    res["pilot_diag_complete"] = {"old@0.01", "new@0.01", "old@0.1", "new@0.1"} <= set(dg["summary"]) and len(dg["rows"]) > 0
     pdec = json.loads((rd / "pilot" / "decision.json").read_text())
     res["pilot_decision_FAKE"] = pdec["decision"]
     pr = json.loads((rd / "pilot" / "report.json").read_text())

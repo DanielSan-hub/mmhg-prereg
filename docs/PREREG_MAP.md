@@ -10,7 +10,7 @@ Dove si trova, nel codice, ogni elemento della preregistrazione «MMHG · Prereg
 | Adattatore LoRA di rango 4 su q/v, si usa D = BA | `adapters.rank`, `adapters.alpha` | `mmhg/adapters.py` (`correction`, `activate_scaled`) | pilota, margine, completo |
 | Concorrente k di c: la classe più confusa dalla base su T | — | passo `pairs` (`regions.competitor_pairs`) | regioni |
 | Regioni interno / bordo / sfondo verificato, 8 px, almeno 256 px | `regions` | `mmhg/regions.py` (`pair_regions`), passo `regions` | regioni |
-| Readout m = media di z_c − z_k, z = logit del punteggio finale | — | `probes.readout_vector`, `s2corr_bridge.scores`, `logit` | pilota, completo |
+| Readout m = media di z_c − z_k, z = logit del punteggio finale | — | `probes.readout_vector`, `s2corr_bridge.readout_logits` (1 − p dai logit delle finestre, vedi sotto) | pilota, completo |
 | E(α) = m(θ + αD) − m(θ) | `signatures.alphas`, `pilot.alphas` | `probes.measure_E` | pilota, completo |
 | J = ⟨∇m(θ), D⟩, per blocco | `signatures.compute_j` | `probes.sensitivity_J` (un backward per readout, gradiente rispetto ai pesi di base) | pilota, completo |
 | Eval, fp32 senza TF32 | — | `s2corr_bridge.exact_fp32` (toglie anche l'autocast del codice ufficiale) | pilota, completo |
@@ -30,3 +30,7 @@ Dove si trova, nel codice, ogni elemento della preregistrazione «MMHG · Prereg
 
 - Pilot senza punti abbastanza grandi per applicare le regole (nessun \|J\| ≥ 0,05 nelle immagini delle differenze centrali, o una regione senza punti con \|αJ\| ≥ 0,05 ad α = 0,25 quando nessun'altra regione fallisce): il report dice «REGOLE NON APPLICABILI» e la scelta se calcolare J (`signatures.compute_j: true` o `false`) passa a una persona. La scelta entra nel blocco della verifica con il resto del config.
 - Riferimenti senza valore sulla famiglia JPEG (il miglior fisso si sceglie su V, dove JPEG non compare): con la regola del documento il loro esito non può essere positivo; il report lo segnala.
+
+## Correzioni del codice dopo una misura
+
+- 9 dicembre 2026, dopo il primo pilot sulla base vera, il cui controllo del codice non è passato. Prima z si calcolava come logit(p) con 1 − p ottenuto per sottrazione: in float32 vicino a 1 i numeri distano 6e-8, quindi di un pixel con p = 1 − 1e-5 si conosce 1 − p solo a meno dello 0,3–1% (z a meno di qualche millesimo), e la differenza centrale con ε = 1e-2 divide quell'errore per 2ε = 0,02. Ora `readout_logits` calcola 1 − p con gli stessi passi ufficiali applicati a σ(−s) (s = logit di ogni finestra): in aritmetica esatta z non cambia (stesso taglio a 1e-6), cambia solo la precisione. Il codice ufficiale gira invariato e p + (1 − p) = 1 si controlla su ogni pixel. Soglie e regole del pilot non cambiano; le sue misure si rifanno tutte (i file parziali calcolati alla vecchia maniera non si riusano). La fase `diagnosi` (passo `pilot_diag`) confronta le due letture sulle stesse immagini del controllo, con ε = 1e-2, 3e-2 e 1e-1.

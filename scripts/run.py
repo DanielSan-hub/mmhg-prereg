@@ -1071,6 +1071,43 @@ def cmd_regions(cfg, a):
     print(f"previews for the visual check: {prev} (interior green, boundary yellow, background red)")
 
 
+def _readout_of(f: Path):
+    """The readout recorded in a partial .npz file (None for files written before 2026-12-09)."""
+    try:
+        with np.load(f) as z:
+            return str(z["readout"]) if "readout" in z.files else None
+    except Exception:
+        return None
+
+
+def _archive_other_readout(od: Path, part: Path, readout: str):
+    """Keep, never overwrite, a pilot computed with another readout: its report, figure, decision, measures and
+    partial files move to pilot/superseded/<time>/ before the pilot is measured again."""
+    import shutil
+    meta_f = od / "measures_meta.json"
+    old_meta = json.loads(meta_f.read_text()) if meta_f.exists() else None
+    top_stale = old_meta is not None and old_meta.get("readout") != readout
+    stale = [f for f in sorted(part.glob("*.npz")) if _readout_of(f) != readout]
+    if not (top_stale or stale):
+        return
+    arch = od / "superseded" / time.strftime("%Y%m%d_%H%M%S")
+    (arch / "partial").mkdir(parents=True)
+    if top_stale:
+        for name in ("measures.npz", "measures_meta.json", "report.md", "report.json", "figure_scatter.png", "decision.json"):
+            if (od / name).exists():
+                shutil.move(str(od / name), str(arch / name))
+    for f in stale:
+        shutil.move(str(f), str(arch / "partial" / f.name))
+    before = "z = logit(p), 1 - p by subtraction (before 2026-12-09)"
+    olds = {_readout_of(arch / "partial" / f.name) or before for f in stale}
+    if top_stale:
+        olds.add(old_meta.get("readout") or before)
+    _write_json(arch / "why.json", {"reason": "readout changed", "readout_before": sorted(olds), "readout_now": readout,
+                                    "moved_at": time.strftime("%Y-%m-%d %H:%M:%S"), "top_level_files_moved": top_stale,
+                                    "partial_files": [f.name for f in stale]})
+    print(f"pilot measured with another readout: previous files kept in {arch}")
+
+
 def cmd_pilot_block(cfg, a):
     """Block of the pilot adapter with the largest ||D_b||, fixed BEFORE any readout is computed."""
     from mmhg import s2corr_bridge as B
@@ -1113,6 +1150,7 @@ def cmd_pilot_measure(cfg, a):
     probes = _probe_ids(cfg, m, int(P_["n_probes"]))
     n_fd = min(int(P_["fd_images"]), len(probes))
     part = _pdir(cfg, "pilot/partial")
+    _archive_other_readout(od, part, B.READOUT)
     nP, nR = len(pairs), len(RG.REGIONS)
     counts = {"forward": 0, "backward": 0, "forward_with_graph": 0}
     t0 = time.time()
@@ -1126,7 +1164,7 @@ def cmd_pilot_measure(cfg, a):
         dst = P.correction_stacks(bank, [ad])
         for i, iid in enumerate(probes):
             f = part / f"{i:03d}.npz"
-            if f.exists() and not a.force:
+            if f.exists() and not a.force and _readout_of(f) == B.READOUT:
                 continue
             img, lab = B.load_pair(cfg["paths"]["cityscapes_root"], cfg["paths"]["cs7_labels"], iid)
             pr = _probe_regions_checked(cfg, rec, pairs, iid, lab)
@@ -1142,10 +1180,13 @@ def cmd_pilot_measure(cfg, a):
                      J_block=P.scatter_slots(J[:, 0, bidx], slots, nP, nR),
                      J_full=P.scatter_slots(J[:, 0].sum(-1), slots, nP, nR),
                      fd=P.scatter_slots(fd, slots, nP, nR) if fd is not None else np.full((nP, nR), np.nan),
-                     m0=P.scatter_slots(m0[0], slots, nP, nR), n_slots=len(slots),
+                     m0=P.scatter_slots(m0[0], slots, nP, nR), n_slots=len(slots), readout=B.READOUT,
                      n_forward=1 + len(configs) + (2 if fd is not None else 0), n_backward=len(slots))
             print(f"[pilot] probe {i + 1}/{len(probes)} {iid}: {len(slots)} readouts ({time.time() - t0:.0f}s)", flush=True)
     files = [part / f"{i:03d}.npz" for i in range(len(probes))]
+    stale = [f.name for f in files if _readout_of(f) != B.READOUT]
+    if stale:
+        sys.exit(f"pilot files computed with another readout: {stale}")
     zs = [np.load(f) for f in files]
     for z in zs:
         counts["forward"] += int(z["n_forward"]); counts["backward"] += int(z["n_backward"]); counts["forward_with_graph"] += 1
@@ -1158,7 +1199,8 @@ def cmd_pilot_measure(cfg, a):
             "alphas": alphas, "pairs": [list(p) for p in pairs], "regions": list(RG.REGIONS),
             "probe_ids": [str(z["image_id"]) for z in zs], "n_probes": len(zs), "fd_images": n_fd, "fd_eps": float(P_["fd_eps"]),
             "n_forward": counts["forward"], "n_backward": counts["backward"], "n_forward_with_graph": counts["forward_with_graph"],
-            "arithmetic": "eval, fp32 senza TF32, senza autocast", "regions_hash": rec["hash"], **common_meta(cfg, m)}
+            "arithmetic": "eval, fp32 senza TF32, senza autocast", "readout": B.READOUT,
+            "regions_hash": rec["hash"], **common_meta(cfg, m)}
     _write_json(od / "measures_meta.json", meta)
     print(f"pilot measures: {len(zs)} probes, {counts['forward']} forward, {counts['backward']} backward")
 
@@ -1180,7 +1222,127 @@ def cmd_pilot_report(cfg, a):
                                              f"not run: no point with |J| >= {cfg['pilot']['min_abs_j']:g}, "
                                              f"largest |J| {cc['max_abs_j']:.2g}")
     print(f"PILOT{' (dry run, not a result)' if cfg['_dry'] else ''}: {res['decision']} (code check {check})")
+    if cc["passed"] is not None:
+        print(f"code check: {cc['n_points']} points with |J| >= {cfg['pilot']['min_abs_j']:g}, max rel err "
+              f"{cc['max_rel_err']:.4f}, median {cc['median_rel_err']:.4f}, tolerance {cc['tolerance']:g}")
     print(f"report: {od / 'report.md'}")
+
+
+def cmd_pilot_diag(cfg, a):
+    """Why did the pilot's code check fail? On the pilot's central-difference probes, with the same adapter, block
+    and readouts: central differences at eps = 1e-2, 3e-2, 1e-1 with z computed two ways (now: 1 - p from the window
+    logits; before 2026-12-09: 1 - p by subtraction), J for both, two identical forward passes (determinism), and
+    per readout the share of pixels where class c or k has z > 9.21 (1 - p < 1e-4) or sits at the clamp
+    (|z| >= 13.8). Writes pilot/diagnosis.json and .md; changes nothing else (no decision, no partial file)."""
+    import statistics
+    import torch
+    from mmhg import probes as P, regions as RG, s2corr_bridge as B
+    P_ = cfg["pilot"]
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    pairs, _ = _pairs(cfg)
+    rec = _regions_record(cfg)
+    od = _pdir(cfg, "pilot")
+    if not (od / "block_choice.json").exists():
+        sys.exit("run pilot_block first (the block is fixed before any readout)")
+    choice = json.loads((od / "block_choice.json").read_text())
+    ad, blk = choice["adapter"], int(choice["block"])
+    probes = _probe_ids(cfg, m, int(P_["n_probes"]))[:int(P_["fd_images"])]
+    epss = (1e-2, 3e-2, 1e-1)
+    min_abs, tol = float(P_["min_abs_j"]), float(P_["code_check_rel_tol"])
+    rows, det = [], {"new": 0.0, "old": 0.0}
+    t0 = time.time()
+    with guard(cfg), B.exact_fp32():
+        model = load_model(cfg)
+        B.exact_fp32_settle()
+        bank, idx = _load_bank(cfg, model, [ad])
+        if idx[ad]["hash"] != choice["adapter_hash"]:
+            sys.exit("the adapter changed after the block was chosen")
+        bidx = bank.blocks().index(blk)
+        dst = P.correction_stacks(bank, [ad])
+        dev = next(model.parameters()).device
+
+        def both(img, alpha):
+            B.require_exact_fp32()
+            with torch.no_grad():
+                bank.activate_scaled(ad, alpha, [blk])
+                zn, zo = B.readout_logits(model, img, with_old=True)
+                bank.activate(None)
+            return zn, zo
+
+        for i, iid in enumerate(probes):
+            img, lab = B.load_pair(cfg["paths"]["cityscapes_root"], cfg["paths"]["cs7_labels"], iid)
+            pr = _probe_regions_checked(cfg, rec, pairs, iid, lab)
+            slots = P.make_slots(pr["regions"], pairs, RG.REGIONS, dev)
+            zn0, zo0 = both(img, 0.0)
+            zn1, zo1 = both(img, 0.0)
+            det["new"] = max(det["new"], float((zn0 - zn1).abs().max()))
+            det["old"] = max(det["old"], float((zo0 - zo1).abs().max()))
+            r0n, r0o = P.readout_vector(zn0, slots), P.readout_vector(zo0, slots)
+            fdn, fdo = {}, {}
+            for e in epss:
+                (pn, po), (mn, mo) = both(img, e), both(img, -e)
+                fdn[e] = ((P.readout_vector(pn, slots) - P.readout_vector(mn, slots)) / (2 * e)).double().cpu().numpy()
+                fdo[e] = ((P.readout_vector(po, slots) - P.readout_vector(mo, slots)) / (2 * e)).double().cpu().numpy()
+            Jn, _ = P.sensitivity_J(model, bank, img, slots, dst)
+            Jo, _ = P.sensitivity_J(model, bank, img, slots, dst, old_readout=True)
+            flat = zn0.reshape(zn0.shape[0], -1)
+            for si, s_ in enumerate(slots):
+                zc, zk = flat[s_.c, s_.idx], flat[s_.k, s_.idx]
+                rows.append({"probe": iid, "pair": [s_.c, s_.k], "region": RG.REGIONS[s_.region], "n_px": int(len(s_.idx)),
+                             "J_new": float(Jn[si, 0, bidx]), "J_old": float(Jo[si, 0, bidx]),
+                             "m0_new": float(r0n[si]), "m0_old": float(r0o[si]),
+                             "fd_new": {f"{e:g}": float(fdn[e][si]) for e in epss},
+                             "fd_old": {f"{e:g}": float(fdo[e][si]) for e in epss},
+                             "share_near_1": float(((zc > 9.21) | (zk > 9.21)).double().mean()),
+                             "share_clamped": float(((zc.abs() >= 13.8) | (zk.abs() >= 13.8)).double().mean())})
+            print(f"[pilot_diag] probe {i + 1}/{len(probes)} {iid}: {len(slots)} readouts ({time.time() - t0:.0f}s)", flush=True)
+
+    def errs(kind, e):
+        big = [r for r in rows if abs(r[f"J_{kind}"]) >= min_abs]
+        return [abs(r[f"fd_{kind}"][f"{e:g}"] - r[f"J_{kind}"]) / abs(r[f"J_{kind}"]) for r in big], big
+
+    summary = {}
+    for kind in ("old", "new"):
+        for e in epss:
+            rel, _ = errs(kind, e)
+            summary[f"{kind}@{e:g}"] = {"n_points": len(rel), "max_rel_err": max(rel) if rel else float("nan"),
+                                       "median_rel_err": statistics.median(rel) if rel else float("nan"),
+                                       "n_over_tolerance": int(sum(x > tol for x in rel))}
+    big_new = [r for r in rows if abs(r["J_new"]) >= min_abs]
+    jdiff = [abs(r["J_old"] - r["J_new"]) / abs(r["J_new"]) for r in big_new]
+    rel_old, big_old = errs("old", 1e-2)
+    near_bad = [r["share_near_1"] for r, x in zip(big_old, rel_old) if x > tol]
+    near_ok = [r["share_near_1"] for r, x in zip(big_old, rel_old) if x <= tol]
+    res = {"adapter": ad, "block": blk, "probes": probes, "eps": list(epss), "tolerance": tol, "min_abs_j": min_abs,
+           "readout_now": B.READOUT, "readout_before": "z = logit(p), 1 - p by subtraction",
+           "summary": summary, "determinism_max_abs_diff": det,
+           "J_old_vs_new_rel_diff": {"max": max(jdiff) if jdiff else float("nan"),
+                                     "median": statistics.median(jdiff) if jdiff else float("nan")},
+           "share_near_1_median": {"old_over_tolerance": statistics.median(near_bad) if near_bad else float("nan"),
+                                   "old_within_tolerance": statistics.median(near_ok) if near_ok else float("nan")},
+           "rows": rows, "seconds": time.time() - t0, **common_meta(cfg, m)}
+    _write_json(od / "diagnosis.json", res)
+    L = ["# Diagnosi del controllo del codice del pilot\n",
+         f"Adattatore `{ad}`, blocco {blk}, sonde {', '.join(probes)}. Stesse letture del pilot; nessuna decisione cambia.\n",
+         "| Lettura | ε | Punti con \\|J\\| ≥ 0,05 | Errore relativo massimo | Mediano | Oltre l'1% |", "|---|---|---|---|---|---|"]
+    for kind, name in (("old", "vecchia (1 − p per sottrazione)"), ("new", "nuova (1 − p dalle finestre)")):
+        for e in epss:
+            st = summary[f"{kind}@{e:g}"]
+            L.append(f"| {name} | {e:g} | {st['n_points']} | {st['max_rel_err']:.4f} | {st['median_rel_err']:.4f} | "
+                     f"{st['n_over_tolerance']} |")
+    L.append("")
+    L.append(f"Due passate identiche, differenza massima di z: nuova {det['new']:.2e}, vecchia {det['old']:.2e}.\n")
+    L.append(f"J vecchia contro J nuova (punti con |J| ≥ 0,05): differenza relativa massima "
+             f"{res['J_old_vs_new_rel_diff']['max']:.2e}, mediana {res['J_old_vs_new_rel_diff']['median']:.2e}.\n")
+    if near_bad:
+        L.append(f"Quota mediana di pixel con c o k quasi certi (z > 9,21, cioè 1 − p < 1e-4): "
+                 f"{res['share_near_1_median']['old_over_tolerance']:.2f} nelle letture che con la lettura vecchia ad "
+                 f"ε = 0,01 superano l'1%, {res['share_near_1_median']['old_within_tolerance']:.2f} nelle altre.\n")
+    else:
+        L.append("Con la lettura vecchia ad ε = 0,01 nessuna lettura supera l'1%.\n")
+    (od / "diagnosis.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L[2:]))                     # short enough to copy from the terminal
+    print(f"diagnosis: {od / 'diagnosis.md'}")
 
 
 def cmd_train_full(cfg, a):
@@ -1240,7 +1402,7 @@ def cmd_signatures(cfg, a):
         dstats = {c: bank.weight_stats(c).numpy().tolist() for c in cands}
         for i, iid in enumerate(probes):
             f = part / f"{i:03d}.npz"
-            if f.exists() and not a.force:
+            if f.exists() and not a.force and _readout_of(f) == B.READOUT:
                 z = np.load(f)
                 if list(z["cands"]) == cands and bool(z["has_j"]) == want_j:
                     continue
@@ -1264,6 +1426,7 @@ def cmd_signatures(cfg, a):
             for s_ in reg:
                 npx[s_.pair, s_.region] = len(s_.idx)
             np.savez(f, image_id=iid, cands=np.array(cands), has_j=want_j, E=Ereg, E_rand=Ernd, J_blocks=Jb, n_px=npx,
+                     readout=B.READOUT,
                      m0=P.scatter_slots(m0[0], reg, nP, nR), n_forward=1 + len(configs), n_backward=len(reg) if want_j else 0)
             print(f"[signatures] probe {i + 1}/{len(probes)}: {len(reg)} readouts, {len(cands)} adapters", flush=True)
     zs = [np.load(part / f"{i:03d}.npz") for i in range(len(probes))]
@@ -1278,7 +1441,8 @@ def cmd_signatures(cfg, a):
     meta = {"candidates": cands, "candidate_hashes": {c: idx[c]["hash"] for c in cands}, "alphas": alphas, "has_j": want_j,
             "pairs": [list(p) for p in pairs], "regions": list(RG.REGIONS), "probe_ids": [str(z["image_id"]) for z in zs],
             "n_forward": int(sum(int(z["n_forward"]) for z in zs)), "n_backward": int(sum(int(z["n_backward"]) for z in zs)),
-            "seconds_this_run": secs, "dstats": dstats, "regions_hash": rec["hash"], **common_meta(cfg, m)}
+            "seconds_this_run": secs, "dstats": dstats, "readout": B.READOUT, "regions_hash": rec["hash"],
+            **common_meta(cfg, m)}
     _write_json(od / "readouts_meta.json", meta)
     print(f"signatures: {len(cands)} adapters x {len(zs)} probes; J {'computed' if want_j else 'NOT computed (pilot)'}")
 

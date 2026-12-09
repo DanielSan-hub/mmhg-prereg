@@ -474,10 +474,88 @@ def scores(model, img: np.ndarray, grad: bool = False) -> torch.Tensor:
 
 
 def logit(p: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
-    """z = log(p / (1 - p)). S²-Corr returns, per pixel and class, the mean over sliding windows of a
-    sigmoid; z is the logit of that final score (the readout uses z_c - z_k)."""
+    """z = log(p / (1 - p)) from p alone, with 1 - p obtained by subtraction. Where p is close to 1 that
+    subtraction keeps little of float32's precision (spacing 6e-8 near 1: 1% of 1 - p at 1 - p = 6e-6), so the
+    readouts use `readout_logits` instead; this stays for models without window logits (the CPU stand-in)
+    and for the diagnosis of the pilot's code check."""
     p = p.to(torch.promote_types(p.dtype, torch.float32)).clamp(eps, 1 - eps)
     return torch.log(p) - torch.log1p(-p)
+
+
+# How the readouts compute z (recorded in the pilot and signature files; partial files computed another way
+# are recomputed). Introduced on 2026-12-09 after the first real pilot failed its code check.
+READOUT = "z = log p - log q, q = 1 - p from sigmoid(-s) of the window logits"
+
+
+def _window_starts(L: int, K: int, S: int) -> List[int]:
+    """The official `_make_starts` of S2Corr.inference_sliding_window."""
+    if L <= K:
+        return [0]
+    starts = list(range(0, L - K + 1, S))
+    if starts[-1] != L - K:
+        starts.append(L - K)
+    return sorted(set(starts))
+
+
+def _complement_tail(model, logits: torch.Tensor, inp: Dict) -> torch.Tensor:
+    """q = 1 - p of the official sliding-window output, computed WITHOUT the subtraction 1 - p.
+
+    The official tail is: bilinear resize of each window's logits s to the window, sigmoid(s), average of the
+    overlapping windows on a canvas, resize to the original image (sem_seg_postprocess). The same steps applied
+    to sigmoid(-s) = 1 - sigmoid(s) give 1 - p exactly in real arithmetic (every step is linear with weights
+    summing to 1), and in float32 they keep full relative precision where p is close to 1."""
+    import torch.nn.functional as F
+    K = int(model.sw_kernel)
+    stride = int(K * (1.0 - float(model.sw_overlap)))
+    H, W = (int(v) for v in model.sw_out_res)
+    coords = [(y, x) for y in _window_starts(H, K, stride) for x in _window_starts(W, K, stride)]
+    if logits.dim() != 4 or logits.shape[0] != len(coords):
+        raise RuntimeError(f"window logits of shape {tuple(logits.shape)} do not match the {len(coords)} official windows")
+    comp = F.interpolate(logits, size=K, mode="bilinear", align_corners=False).neg().sigmoid()     # [L, C, K, K]
+    canvas = torch.zeros(1, comp.size(1), H, W, device=comp.device, dtype=comp.dtype)
+    weight = torch.zeros(1, 1, H, W, device=comp.device, dtype=comp.dtype)
+    for i, (y, x) in enumerate(coords):
+        canvas[:, :, y:y + K, x:x + K] += comp[i:i + 1]
+        weight[:, :, y:y + K, x:x + K] += 1
+    out = (canvas / weight.clamp_min(1e-6))[:, :, :H, :W]
+    size = (int(inp.get("height", H)), int(inp.get("width", W)))
+    return F.interpolate(out, size=size, mode="bilinear", align_corners=False)[0]
+
+
+def readout_logits(model, img: np.ndarray, grad: bool = False, eps: float = 1e-6, with_old: bool = False):
+    """z [C, H, W]: the logit of S²-Corr's final per-pixel score p, as every readout (E, J, central differences)
+    uses it. z = log max(p, eps) - log max(q, eps) with q = 1 - p computed from the window logits
+    (`_complement_tail`): the value of logit(p) clamped at eps, but with full float32 precision for confident
+    pixels. With 1 - p by subtraction (float32 spacing near 1 is 6e-8) a pixel with p = 1 - 1e-5 has 1 - p only to
+    within about 0.3-1%, so z is off by a few thousandths, and a central difference with eps = 1e-2 divides that
+    error by 2 eps = 0.02. The first real pilot failed its code check with the subtraction (2026-12-09).
+
+    p is the official output (the official inference runs unchanged; a hook on the head keeps its window logits)
+    and p + q = 1 is checked on every pixel. with_old=True also returns logit(p), 1 - p by subtraction (diagnosis).
+    A model without the official sliding-window inference has no window logits: there z = logit(p)."""
+    fn = getattr(type(model), "inference_sliding_window", None)
+    if fn is None or model.training or not getattr(model, "sliding_window", False):
+        z = logit(scores(model, img, grad=grad), eps)
+        return (z, z) if with_old else z
+    raw = getattr(fn, "__wrapped__", None)
+    if grad and raw is None:
+        raise RuntimeError("inference_sliding_window has no __wrapped__: cannot remove its no_grad decorator")
+    inp = model_input(img, next(model.parameters()).device)
+    seen = []
+    hook = model.sem_seg_head.register_forward_hook(lambda m, i, o: seen.append(o))
+    try:
+        with torch.set_grad_enabled(grad):
+            p = (raw if grad else fn)(model, [inp])[0]["sem_seg"]
+            if len(seen) != 1 or not isinstance(seen[0], torch.Tensor):
+                raise RuntimeError(f"the head ran {len(seen)} times in one sliding-window inference (expected once)")
+            q = _complement_tail(model, seen[0], inp)
+    finally:
+        hook.remove()
+    gap = float((p.detach().double() + q.detach().double() - 1.0).abs().max())
+    if not gap <= 1e-5:
+        raise RuntimeError(f"p + (1 - p) differs from 1 by {gap:.2e}: the complement does not follow the official windows")
+    z = torch.log(p.clamp_min(eps)) - torch.log(q.clamp_min(eps))
+    return (z, logit(p, eps)) if with_old else z
 
 
 @torch.no_grad()

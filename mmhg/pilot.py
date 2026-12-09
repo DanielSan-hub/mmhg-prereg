@@ -174,7 +174,8 @@ def to_markdown(res: Dict, banner: Optional[str] = None, figure_name: str = "fig
     L.append(f"Adattatore `{m['adapter']}`, blocco {m['block']} (quello con ‖D_b‖ massimo, scelto prima di guardare le "
              f"risposte il {m['block_chosen_at']}). Sonde: {m['n_probes']}; coppie (c, k): {len(m['pairs'])}; "
              f"esecuzioni in avanti: {m['n_forward']}; calcoli di derivata: {m['n_backward']}. "
-             f"Aritmetica: {m['arithmetic']}.\n")
+             f"Aritmetica: {m['arithmetic']}. Lettura: "
+             f"{'1 − p calcolato dalle finestre (dal 9 dicembre 2026)' if m.get('readout') else '1 − p per sottrazione'}.\n")
     L.append(f"![dispersione]({figure_name})\n")
     L.append("## Correlazione ed errore per regione\n")
     L.append("| Pannello | Regione | Punti | ρ di Spearman | Errore relativo mediano (punti con \\|αJ\\| ≥ 0,05) |")

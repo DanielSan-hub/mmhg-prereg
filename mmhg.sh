@@ -21,6 +21,7 @@ Fasi, in quest'ordine (dettagli nel README):
   base       addestra la base S²-Corr solo su T (ore; riprende se si interrompe)
   regioni    controllo E0, coppie (c, k) e regioni sulle sonde, anteprime da guardare
   pilota     pilot di 48 ore: J prevede E? (adattatore combo_s0, un blocco)
+  diagnosi   solo se il pilot dice ERRORE NEL CODICE: differenze centrali e J rifatte in due modi (circa 2 minuti)
   margine    controllo del margine (E1) con il controllo del rumore obbligatorio
   completo   esperimento completo: adattatori, firme, selettori, test per blocco, sviluppo congelato
   verifica   apre Cityscapes val UNA volta e scrive il report finale
@@ -44,7 +45,7 @@ long_stage_hint() {
 
 case "$STAGE" in
   aiuto|help|-h|--help) aiuto; exit 0 ;;
-  dati|prova|base|regioni|pilota|margine|completo|verifica|stato|pacchetto) ;;
+  dati|prova|base|regioni|pilota|diagnosi|margine|completo|verifica|stato|pacchetto) ;;
   *) echo "Fase sconosciuta: $STAGE"; aiuto; exit 1 ;;
 esac
 
@@ -55,7 +56,7 @@ echo "== fase $STAGE · $(date '+%Y-%m-%d %H:%M') · log: $LOG"
 cd "$HERE"
 
 case "$STAGE" in  # ogni fase dopo «dati» ha bisogno del manifest che «dati» scrive alla fine
-  prova|base|regioni|pilota|margine|completo|verifica)
+  prova|base|regioni|pilota|diagnosi|margine|completo|verifica)
     MAN="$("$PY" -c "import sys; sys.path.insert(0, sys.argv[1]); from mmhg.config import load_yaml; print(load_yaml(sys.argv[2])['paths']['manifest'])" "$HERE" "$CFG")"
     if [ ! -f "$MAN" ]; then
       echo "La fase dati non è finita (manca $MAN). Lancia prima ./mmhg.sh dati e guarda il suo messaggio finale."
@@ -142,11 +143,33 @@ pilota)
   run pilot_block       # blocco fissato prima di qualunque misura
   run pilot_measure
   run pilot_report
-  echo "Esito del pilot: $(decision_of "$OUT/pilot/decision.json")"
-  echo "Report: $OUT/pilot/report.md (figura: $OUT/pilot/figure_scatter.png). Prossimo passo: ./mmhg.sh margine"
+  d=$(decision_of "$OUT/pilot/decision.json")
+  echo "Esito del pilot: $d"
+  echo "Report: $OUT/pilot/report.md (figura: $OUT/pilot/figure_scatter.png)"
+  case "$d" in
+    "ERRORE NEL CODICE")
+      echo "Il controllo del codice non è passato: non andare avanti. Lancia ./mmhg.sh pacchetto e mandami lo zip."
+      exit 1 ;;
+    "REGOLE NON APPLICABILI")
+      echo "La preregistrazione non decide questo caso: scrivimi con il report prima di andare avanti." ;;
+    *) echo "Prossimo passo: ./mmhg.sh margine" ;;
+  esac
+  ;;
+
+diagnosi)
+  [ -f "$OUT/pilot/block_choice.json" ] || { echo "Il pilot non è ancora partito: lancia prima ./mmhg.sh pilota."; exit 1; }
+  run pilot_diag
+  echo "Diagnosi: $OUT/pilot/diagnosis.md (entra anche nello zip di ./mmhg.sh pacchetto)"
   ;;
 
 margine)
+  d=$(decision_of "$OUT/pilot/decision.json")
+  case "$d" in
+    nessuna) echo "Il pilot non ha ancora un esito: lancia prima ./mmhg.sh pilota."; exit 1 ;;
+    "ERRORE NEL CODICE")
+      echo "Il pilot ha trovato un errore nel codice: va corretto e il pilot rilanciato (./mmhg.sh pilota) prima del margine."
+      exit 1 ;;
+  esac
   long_stage_hint
   run train_adapters    # gli altri tre adattatori del seme 0 (combo_s0 viene riusato)
   run collect_utilities # registra prima dei dati che il controllo del rumore è obbligatorio

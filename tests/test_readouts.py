@@ -6,8 +6,12 @@
   * J is additive: sum_b J_b equals the central difference along the whole D;
   * E(alpha) / alpha tends to J as alpha -> 0;
   * the three regions are disjoint, respect the 8 px band and the 256 px minimum;
-  * the random partition has the sizes of the regions and the same union.
-Nothing here is a result: the model is a stand-in with random weights.
+  * the random partition has the sizes of the regions and the same union;
+  * z with 1 - p from the window logits equals logit(p) in double precision, and in float32 with confident
+    scores it keeps central differences (eps = 1e-2) within 1% of J where 1 - p by subtraction does not
+    (the failure of the first real pilot, 2026-12-09);
+  * readouts refuse to run outside exact fp32.
+The model is tests/fake_s2corr.FakeSW: the official sliding-window steps, random weights. Nothing here is a result.
 """
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tests"))
 
-from fake_s2corr import FakeS2Corr  # noqa: E402
+from fake_s2corr import FakeSW  # noqa: E402
 from mmhg import probes as P, regions as RG, s2corr_bridge as B  # noqa: E402
 from mmhg.adapters import AdapterBank, S2CORR_EVA_TARGETS  # noqa: E402
 from mmhg.manifest import CS7_NAMES  # noqa: E402
@@ -45,7 +49,7 @@ TF32_CUDNN_BEFORE = torch.backends.cudnn.allow_tf32
 
 def main():
     torch.manual_seed(0)
-    model = FakeS2Corr(CS7_NAMES, CS7_NAMES).eval()
+    model = FakeSW(CS7_NAMES, CS7_NAMES).eval()
     bank = AdapterBank(model, ["a", "b"], rank=4, alpha=4.0, target_regex=S2CORR_EVA_TARGETS)
     bank.install()
     g = torch.Generator().manual_seed(1)
@@ -101,6 +105,9 @@ def main():
     with B.exact_fp32():
         B.exact_fp32_settle()
         _measure(model, bank, img, slots, res)
+        zn, zo = B.readout_logits(model, img, with_old=True)
+        res["complement_equals_logit_in_double"] = float((zn - zo).abs().max()) < 1e-6
+        _saturated_float32(model, bank, img, slots, res)
     res["settings_restored_after_block"] = (not B.exact_fp32_ok()
                                             and torch.backends.cudnn.allow_tf32 == TF32_CUDNN_BEFORE)
 
@@ -111,6 +118,44 @@ def main():
     if bad:
         sys.exit(f"READOUT TESTS FAILED: {bad}")
     print("READOUT TESTS OK (fake model, double precision)")
+
+
+SAT_SCALE = 60.0   # fake logits x 60: up to ~10% of a readout's pixels have 1 - p < 1e-4, as a trained model can
+
+
+def _saturated_float32(model, bank, img, slots, res, eps=1e-2, tol=0.01):
+    """The first real pilot's failure, on the stand-in: float32, confident scores, central differences along the
+    whole D of candidate "a" against J computed in float64. With 1 - p by subtraction some readouts miss J by more
+    than 1%; with 1 - p from the window logits every readout stays far within it."""
+    import copy
+    pred = model.sem_seg_head.predictor
+    scale0 = pred.logit_scale
+    pred.logit_scale = SAT_SCALE
+    try:
+        jt = P.sensitivity_J(model, bank, img, slots, P.correction_stacks(bank, ["a"]))[0][:, 0].sum(-1)
+        model.layers, pred.cache = [], {}
+        m32, b32 = copy.deepcopy((model, bank))
+        m32.float()
+
+        def fd(old):
+            with torch.no_grad():
+                b32.activate_scaled("a", eps, None); plus = P._readouts_now(m32, img, [slots], old_readout=old)[0]
+                b32.activate_scaled("a", -eps, None); minus = P._readouts_now(m32, img, [slots], old_readout=old)[0]
+                b32.activate(None)
+            return ((plus - minus) / (2 * eps)).double().numpy()
+
+        z = B.readout_logits(m32, img)
+        flat = z.reshape(z.shape[0], -1)
+        near1 = max(float(((flat[s_.c, s_.idx] > 9.21) | (flat[s_.k, s_.idx] > 9.21)).double().mean()) for s_ in slots)
+        ok = np.abs(jt) >= 0.05
+        e_old = float(np.max(np.abs(fd(True)[ok] - jt[ok]) / np.abs(jt[ok])))
+        e_new = float(np.max(np.abs(fd(False)[ok] - jt[ok]) / np.abs(jt[ok])))
+    finally:
+        pred.logit_scale = scale0
+        model.layers, pred.cache = [], {}
+    res["float32_saturated"] = {"max_share_near_1": near1, "fd_vs_J_max_rel_err_old": e_old, "fd_vs_J_max_rel_err_new": e_new}
+    res["float32_saturated_reproduces_old_failure"] = e_old > tol
+    res["float32_saturated_new_readout_within_1pct"] = e_new <= tol and e_new < e_old / 10
 
 
 def _measure(model, bank, img, slots, res):

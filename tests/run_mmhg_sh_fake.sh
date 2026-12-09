@@ -50,9 +50,18 @@ st prova;    ./mmhg.sh prova
 st "prova (again: must start from scratch, the dry freeze must not refuse)"; ./mmhg.sh prova
 st base;     ./mmhg.sh base
 st regioni;  ./mmhg.sh regioni
+st "margine (before pilota: must refuse, the pilot has no outcome yet)"
+if ./mmhg.sh margine; then echo "FAIL: margine started before the pilot"; exit 1; fi
 st pilota;   ./mmhg.sh pilota
-st margine;  ./mmhg.sh margine
+st diagnosi; ./mmhg.sh diagnosi
 OUT="$H/runs/prereg_v1"
+[ -f "$OUT/pilot/diagnosis.md" ] || { echo "FAIL: no diagnosis.md"; exit 1; }
+cp "$OUT/pilot/decision.json" "$W/pilot_decision.bak"   # simulate a code error (fake test only)
+"$REALPY" -c "import json; p='$OUT/pilot/decision.json'; d=json.load(open(p)); d['decision']='ERRORE NEL CODICE'; json.dump(d, open(p,'w'))"
+st "margine (must refuse: the pilot reports a code error)"
+if ./mmhg.sh margine; then echo "FAIL: margine started after a pilot code error"; exit 1; fi
+cp "$W/pilot_decision.bak" "$OUT/pilot/decision.json"
+st margine;  ./mmhg.sh margine
 d=$("$REALPY" -c "import json; print(json.load(open('$OUT/e1_clean.json'))['decision'])")
 if [ "$d" != CONTINUE ]; then
   st "completo (must refuse: margin check says $d)"

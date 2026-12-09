@@ -92,6 +92,7 @@ class Predictor(nn.Module):
         self.prompt_templates = ["a photo of {}", "{} in a city"]
         self.head = nn.Conv2d(1, 1, 3, padding=1)
         self.cache = {}
+        self.logit_scale = 10.0          # tests raise it to get confident (saturated) scores
 
     @staticmethod
     def normalize_class_texts(class_texts):
@@ -109,7 +110,7 @@ class Predictor(nn.Module):
         text = self.class_texts if self.training else self.test_class_texts
         t = self.get_text_embeds(text, self.prompt_templates, self.clip_model).mean(1)
         t = F.normalize(t, dim=-1)
-        c = torch.einsum("bnd,td->btn", dense, t) * 10                   # [B, T, N]
+        c = torch.einsum("bnd,td->btn", dense, t) * self.logit_scale     # [B, T, N]
         B_, T, _ = c.shape
         c = c.reshape(B_ * T, 1, *hw)
         return (c + self.head(c)).reshape(B_, T, *hw)
@@ -120,6 +121,10 @@ class SemSegHead(nn.Module):
         super().__init__()
         self.predictor = Predictor(train_names, test_names)
         self.ignore_value = 255
+
+    def forward(self, dense, hw):
+        """Window logits [L, C, h, w], like the official head called by inference_sliding_window."""
+        return self.predictor(dense, hw)
 
 
 class FakeS2Corr(nn.Module):
@@ -160,3 +165,62 @@ class FakeS2Corr(nn.Module):
             return {"loss_sem_seg": F.binary_cross_entropy_with_logits(o, tgt)}
         h = batched_inputs[0].get("height", x.shape[-2]); w = batched_inputs[0].get("width", x.shape[-1])
         return [{"sem_seg": F.interpolate(out, size=(h, w), mode="bilinear", align_corners=False)[0].sigmoid()}]
+
+
+class FakeSW(FakeS2Corr):
+    """FakeS2Corr whose eval path is an @torch.no_grad() inference_sliding_window with the SAME steps as the
+    official S2Corr.inference_sliding_window: the image resized to sw_out_res, windows of sw_kernel with
+    sw_overlap, CLIP features per window, the head called ONCE on all windows inside autocast, bilinear resize
+    of the logits to the window, sigmoid, average of the overlapping windows on a canvas, resize to the original
+    size. readout_logits relies on these steps (window logits from a hook on sem_seg_head)."""
+    sliding_window = True
+    sw_kernel = 64
+    sw_overlap = 0.333
+    sw_out_res = (64, 128)
+
+    def forward(self, batched_inputs):
+        if not self.training and self.sliding_window:
+            return self.inference_sliding_window(batched_inputs)
+        return super().forward(batched_inputs)
+
+    @torch.no_grad()
+    def inference_sliding_window(self, batched_inputs):
+        def _make_starts(L: int, K: int, S: int):
+            if L <= K:
+                return [0]
+            starts = list(range(0, L - K + 1, S))
+            if starts[-1] != L - K:
+                starts.append(L - K)
+            return sorted(set(starts))
+
+        K = int(self.sw_kernel)
+        stride = int(K * (1.0 - float(self.sw_overlap)))
+        out_res = list(self.sw_out_res)
+        dtype = self.clip_pixel_mean.dtype                     # float32 like the official code (float64 in tests)
+        img = batched_inputs[0]["image"].to(self.device, dtype=dtype)
+        img_resized = F.interpolate(img.unsqueeze(0), size=out_res, mode="bilinear", align_corners=False).squeeze(0)
+        H, W = int(img_resized.shape[-2]), int(img_resized.shape[-1])
+        patches, coords = [], []
+        for y in _make_starts(H, K, stride):
+            for x in _make_starts(W, K, stride):
+                pc = (img_resized[:, y:y + K, x:x + K] - self.clip_pixel_mean) / self.clip_pixel_std
+                patches.append(F.interpolate(pc.unsqueeze(0), size=self.clip_resolution, mode="bilinear",
+                                             align_corners=False).squeeze(0))
+                coords.append((y, x))
+        clip = self.sem_seg_head.predictor.clip_model
+        self.layers = []
+        dense = clip.encode_dense(torch.stack(patches), normalize=True, keep_shape=False, mode="csa")
+        s = self.clip_resolution[0] // clip.visual.patch
+        with torch.cuda.amp.autocast():
+            logits = self.sem_seg_head(dense, (s, s))                                  # [L, C, s, s]
+        probs = F.interpolate(logits, size=K, mode="bilinear", align_corners=False).sigmoid()
+        canvas = torch.zeros(1, probs.size(1), H, W, device=self.device, dtype=probs.dtype)
+        weight = torch.zeros(1, 1, H, W, device=self.device, dtype=probs.dtype)
+        for i, (y, x) in enumerate(coords):
+            canvas[:, :, y:y + K, x:x + K] += probs[i:i + 1]
+            weight[:, :, y:y + K, x:x + K] += 1
+        outputs = canvas / weight.clamp_min(1e-6)
+        height = batched_inputs[0].get("height", out_res[0])
+        width = batched_inputs[0].get("width", out_res[1])
+        res = outputs[0][:, :out_res[0], :out_res[1]].expand(1, -1, -1, -1)          # sem_seg_postprocess
+        return [{"sem_seg": F.interpolate(res, size=(height, width), mode="bilinear", align_corners=False)[0]}]
