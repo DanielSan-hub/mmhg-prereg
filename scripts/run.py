@@ -33,6 +33,8 @@ Exploratory, after the margin check of 2026-12-09 (outside the preregistration, 
   python scripts/run.py class_gate        --config C   # do per-class gains repeat between halves of V?
   python scripts/run.py classes19         --config C   # 19 classes: per-class gains, routing chosen on R (GPU)
   python scripts/run.py classes19_report  --config C
+  python scripts/run.py classes19_text    --config C   # 19 classes: per-class text-encoder strength (GPU)
+  python scripts/run.py classes19_text_report --config C
 
 Options: --weights PATH overrides base.weights ("" = head from scratch, EVA
 pretrained: plumbing checks only). --dry-run runs every step on a few images /
@@ -999,12 +1001,15 @@ def _c19_setup(cfg):
 
 
 def _c19_collect(cfg, path, split, variant, ids, cands, bank, model, lut, C, hashes, router=None, assign_hash=None,
-                 save_every=20):
+                 save_every=20, activate=None, extra=None):
     """Per image: every candidate's 19-class confusion matrix and label-free class statistics; with a router, also
-    the confusion matrix of each routed segmentation. Resumable at the image level."""
+    the confusion matrix of each routed segmentation; with `extra` ({column: setup()}), one more forward pass per
+    column after setup(). activate(c) puts candidate c in place (default: the adapter bank). Resumable per image."""
     import torch
     from mmhg import classes19 as K, s2corr_bridge as B
-    cols = list(cands) + (router.columns if router is not None else [])
+    activate = activate or bank.activate
+    extra = extra or {}
+    cols = list(cands) + (router.columns if router is not None else []) + list(extra)
     blk = K.Block(path, cols, len(cands), C, {"hashes": hashes, "assign_hash": assign_hash, "split": split,
                                               "variant": variant, "vocabulary_size": C})
     todo = [i for i in ids if not blk.has(i)]
@@ -1026,7 +1031,7 @@ def _c19_collect(cfg, path, split, variant, ids, cands, bank, model, lut, C, has
         if router is not None:
             router.start()
         for j, c in enumerate(cands):
-            bank.activate(c)
+            activate(c)
             p = B.scores(model, img)
             pred = p.argmax(0)
             cms[j] = K.confusion_t(pred, labt, C)
@@ -1034,12 +1039,19 @@ def _c19_collect(cfg, path, split, variant, ids, cands, bank, model, lut, C, has
             if router is not None:
                 router.feed(c, p, pred)
             del p, pred
-        bank.activate(None)
+        activate(None)
+        k0 = len(cands)
         if router is not None:
             pr = router.preds()
             for k, name in enumerate(router.columns):
-                cms[len(cands) + k] = K.confusion_t(pr[name], labt, C)
+                cms[k0 + k] = K.confusion_t(pr[name], labt, C)
             router.start()
+            k0 += len(router.columns)
+        for k, (name, setup) in enumerate(extra.items()):
+            setup()
+            cms[k0 + k] = K.confusion_t(B.scores(model, img).argmax(0), labt, C)
+        if extra:
+            activate(None)
         blk.add(iid, grp, cms, st)
         if (n + 1) % save_every == 0:
             blk.save()
@@ -1117,6 +1129,154 @@ def cmd_classes19(cfg, a):
         finally:
             bank.activate(None)
             B.set_vocabulary(model, source_names(cfg))
+
+
+def _text_reference_state(cfg):
+    """Text-tower parameters of the pre-trained CLIP: the same model built without the base weights."""
+    from mmhg import s2corr_bridge as B
+    ref, _ = B.build_model(cfg["paths"]["s2corr_repo"], cfg["base"]["config"], "", model_opts(cfg),
+                           device=cfg["base"].get("device", "cuda"))
+    st = {n: p.detach().cpu().clone() for n, p in B.predictor_of(ref).clip_model.named_parameters()
+          if n.startswith("text.")}
+    del ref
+    try:
+        import torch
+        torch.cuda.empty_cache()
+    except Exception:
+        pass
+    return st
+
+
+def cmd_classes19_text(cfg, a):
+    """Exploratory, outside the preregistration (2026-12-09): per-class choice of the text encoder's fine-tuning
+    strength on 19 classes; image side always the base. Order as classes19: P, R, assignments frozen, then V.
+    See mmhg/textside.py."""
+    import torch
+    from mmhg import classes19 as K, s2corr_bridge as B, textside as T
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    names19, seen = _c19_names(cfg)
+    C = len(names19)
+    cands = T.experts()
+    od = _pdir(cfg, "explore_text19")
+    variants = list(cfg["utilities"]["variants"])
+    lut = B.trainid_lut(names19)
+    tagv = lambda v: v.replace(":", "_")                                 # noqa: E731
+    with guard(cfg):
+        ref = _text_reference_state(cfg)
+        model = load_model(cfg)
+        B.set_vocabulary(model, names19)
+        ti = T.TextInterp(model, ref)
+        diag = ti.diagnostics()
+        _write_json(od / "text_diagnostics.json", diag)
+        print(f"[testo] parametri interpolati {diag['n_interpolated']} su {diag['n_text_params']}, "
+              f"cambiamento relativo mediano {diag['median_relative_change']:.4f}")
+        if not ti.names:
+            sys.exit("the base's text encoder equals the pre-trained one: nothing to interpolate")
+        E = {T.expert_id(l): ti.embeds(names19, l) for l in T.LAMBDAS}
+        ti.reset()
+        own = B.predictor_of(model).get_text_embeds(names19, B.predictor_of(model).prompt_templates,
+                                                    B.predictor_of(model).clip_model, None, cache_key="__mmhg_check")
+        B.predictor_of(model).cache.pop("__mmhg_check", None)
+        if not torch.equal(own, E["0"]):
+            sys.exit("text embeddings at λ = 1 differ from the base's own: interpolation code is wrong")
+        hashes = {"text": ti.fingerprint(), "lambdas": list(T.LAMBDAS)}
+
+        def activate(c):
+            if c is None:
+                ti.reset()
+            else:
+                ti.inject(E[str(c)])
+
+        try:
+            emb = B.fixed_text_embeddings(model, names19).float().cpu().numpy()
+            pp = od / "probe_stats19.npz"
+            probes = _probe_ids(cfg, m)
+            ok = False
+            if pp.exists():
+                z = np.load(pp, allow_pickle=False)
+                ok = (list(z["cands"]) == cands and list(z["probe_ids"]) == list(probes)
+                      and str(z["hashes"]) == json.dumps(hashes, sort_keys=True))
+            if not ok:
+                ps = np.zeros((len(probes), len(cands), len(K.STATS), C))
+                for i, iid in enumerate(probes):
+                    img = B.load_pair(cfg["paths"]["cityscapes_root"], cfg["paths"]["cs7_labels"], iid)[0]
+                    for j, c in enumerate(cands):
+                        activate(c)
+                        ps[i, j] = K.class_stats(B.scores(model, img))
+                    activate(None)
+                np.savez_compressed(pp, stats=ps, cands=np.array(cands), probe_ids=np.array(list(probes)),
+                                    hashes=np.array(json.dumps(hashes, sort_keys=True)))
+                print(f"[testo P] statistiche senza etichette su {len(probes)} sonde")
+            Rids = split_ids(cfg, m, "R")
+            for v in variants:
+                _c19_collect(cfg, od / f"R_{tagv(v)}", "R", v, Rids, cands, None, model, lut, C, hashes,
+                             activate=activate)
+            for v in variants:                     # frozen BEFORE any image of V is read
+                ap = od / f"assign_{tagv(v)}.json"
+                if ap.exists():
+                    old = json.loads(ap.read_text())
+                    if old["hashes"] != hashes or old["candidates"] != cands:
+                        sys.exit(f"{ap}: fixed with another text encoder; delete the explore_text19 folder to start over")
+                    continue
+                R = K.Block(od / f"R_{tagv(v)}", cands, len(cands), C,
+                            {"hashes": hashes, "assign_hash": None, "split": "R", "variant": v,
+                             "vocabulary_size": C}).arrays(Rids)
+                asg = K.choose_assignments(R["cms"], R["stats"], cands, seen, emb)
+                asg["routes"] = T.with_priors(asg["routes"], C, seen)
+                _write_json(ap, {**asg, "variant": v, "hashes": hashes, "n_images_R": len(Rids), "classes": names19,
+                                 "fixed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                 "note": "chosen on R before any image of V was read"})
+                print(f"[testo] scelte per classe fissate su R per {v}: {ap.name}")
+            Vids = split_ids(cfg, m, "V")
+            for v in variants:
+                asg = json.loads((od / f"assign_{tagv(v)}.json").read_text())
+                routes = asg["routes"]
+                extra = {f"{k}+mix": (lambda Em: (lambda: ti.inject(Em)))(T.mix(E, r)) for k, r in routes.items()}
+                _c19_collect(cfg, od / f"V_{tagv(v)}", "V", v, Vids, cands, None, model, lut, C, hashes,
+                             router=K.Router(routes), assign_hash=_sha_json(routes), activate=activate, extra=extra)
+        finally:
+            ti.reset()
+            B.set_vocabulary(model, source_names(cfg))
+
+
+def cmd_classes19_text_report(cfg, a):
+    from mmhg import classes19 as K, textside as T
+    m = M.load_manifest(cfg["paths"]["manifest"])
+    names19, seen = _c19_names(cfg)
+    C = len(names19)
+    cands = T.experts()
+    od = out_dir(cfg) / "explore_text19"
+    tagv = lambda v: v.replace(":", "_")                                 # noqa: E731
+    diag = json.loads((od / "text_diagnostics.json").read_text()) if (od / "text_diagnostics.json").exists() else None
+    pp = od / "probe_stats19.npz"
+    probe = None
+    if pp.exists():
+        z = np.load(pp, allow_pickle=False)
+        probe = {"stats": z["stats"], "cands": [str(c) for c in z["cands"]]}
+    res, asg = {}, {}
+    for v in cfg["utilities"]["variants"]:
+        ap = od / f"assign_{tagv(v)}.json"
+        if not ap.exists():
+            sys.exit(f"{ap} missing: run classes19_text first")
+        asg[v] = json.loads(ap.read_text())
+        routes, hashes = asg[v]["routes"], asg[v]["hashes"]
+        R = K.Block(od / f"R_{tagv(v)}", cands, len(cands), C, {"hashes": hashes, "assign_hash": None, "split": "R",
+                                                               "variant": v, "vocabulary_size": C})
+        cols = cands + K.Router(routes).columns + [f"{k}+mix" for k in routes]
+        Vb = K.Block(od / f"V_{tagv(v)}", cols, len(cands), C,
+                     {"hashes": hashes, "assign_hash": _sha_json(routes), "split": "V", "variant": v,
+                      "vocabulary_size": C})
+        res[v] = K.analyse(R.arrays(split_ids(cfg, m, "R")), Vb.arrays(split_ids(cfg, m, "V")), asg[v], names19, seen,
+                           probe_stats=probe, n_boot=200 if cfg["_dry"] else int(cfg["e1"]["bootstrap"]))
+    rd = T.reading_text(res)
+    _write_json(od / "report_text19.json", {"note": "exploratory, outside the preregistration", "results": res,
+                                            "reading": rd, "rule": T.RULE_TEXT, "diagnostics": diag})
+    md = K.to_markdown(res, rd, asg, banner=banner(cfg)).replace("# Scelta per classe sulle 19 classi",
+                                                                  "# Scelta per classe del testo sulle 19 classi", 1)
+    md = md.replace(K.RULE_TEXT, T.RULE_TEXT)
+    (od / "report_text19.md").write_text(md)
+    print("\n".join(T.summary_lines(res, rd, diag)))
+    print(f"report: {od / 'report_text19.md'}" + (" (dry run, not a result)" if cfg["_dry"] else ""))
 
 
 def cmd_classes19_report(cfg, a):

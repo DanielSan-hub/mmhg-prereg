@@ -164,7 +164,39 @@ def check_analyse_and_reading():
     print("analyse and reading: ok")
 
 
+def check_textinterp():
+    sys.path.insert(0, str(ROOT / "tests"))
+    from fake_s2corr import FakeSW
+    from mmhg import s2corr_bridge as B, textside as T
+    names = ["road", "car", "truck"]
+    torch.manual_seed(0); ref = FakeSW(names, names).eval()
+    torch.manual_seed(0); base = FakeSW(names, names).eval()
+    with torch.no_grad():
+        base.sem_seg_head.predictor.clip_model.text.in_proj_weight.add_(0.3)
+    pr = B.predictor_of(base)
+    w0 = pr.clip_model.text.in_proj_weight.detach().clone()
+    ti = T.TextInterp(base, {n: p.detach() for n, p in B.predictor_of(ref).clip_model.named_parameters()})
+    assert ti.names == ["text.in_proj_weight"], ti.names
+    own = pr.get_text_embeds(names, pr.prompt_templates, pr.clip_model, None, cache_key="x"); pr.cache.clear()
+    pre = B.predictor_of(ref).get_text_embeds(names, pr.prompt_templates, B.predictor_of(ref).clip_model, None, cache_key="x")
+    E = {T.expert_id(l): ti.embeds(names, l) for l in T.LAMBDAS}
+    assert torch.equal(E["0"], own) and torch.equal(E["t0"], pre), "the ends must be exact"
+    assert torch.equal(pr.clip_model.text.in_proj_weight, w0) and not pr.cache, "weights and cache restored"
+    assert not torch.allclose(E["t0.5"], own) and not torch.allclose(E["t0.5"], pre)
+    img = (np.random.default_rng(0).random((64, 128, 3)) * 255).astype(np.uint8)
+    s_base = B.scores(base, img); pr.cache.clear()
+    ti.inject(E["t0"]); s_pre = B.scores(base, img); ti.reset()
+    assert not torch.allclose(s_base, s_pre), "injected embeddings must change the prediction"
+    ti.inject(E["0"]); assert torch.equal(B.scores(base, img), s_base); ti.reset()
+    M_ = T.mix(E, ["0", "t0", "t0.5"])
+    assert torch.equal(M_[0], E["0"][0]) and torch.equal(M_[1], E["t0"][1]) and torch.equal(M_[2], E["t0.5"][2])
+    r = T.with_priors({"a": ["0"] * 3}, 3, [0])
+    assert r["prior_u0"] == ["0", "t0", "t0"] and r["prior_u0.5"] == ["0", "t0.5", "t0.5"]
+    print("text interpolation: ok")
+
+
 def main():
+    check_textinterp()
     check_stats_and_confusion()
     check_router()
     check_assignments()

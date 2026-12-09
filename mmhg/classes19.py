@@ -293,7 +293,7 @@ def analyse(R: Dict, V: Dict, assign: Dict, names: Sequence[str], seen: Sequence
     CMV = V["cms"]
     jf = colV.index(cands[fixed])
     res["routes"] = {}
-    for r in [n for k in assign["routes"] for n in (k, k + "+claim")]:
+    for r in [n for k in assign["routes"] for n in (k, k + "+claim", k + "+mix")]:
         if r not in colV:
             continue
         jr = colV.index(r)
@@ -352,9 +352,10 @@ def reading(res_by_variant: Dict[str, Dict], main: str = "shift:mixed") -> Dict:
             "method_signal": bool(best_legit and legit[best_legit]["delta"] >= 1.0 and legit[best_legit]["lo"] > 0),
             "best_legit_route": best_legit,
             "oracle_below_half_point": bool(o and o["delta"] < 0.5),
+            "all_below_half_point": bool(o and o["delta"] < 0.5) and all(d["delta"] < 0.5 for d in legit.values()),
             "gains_replicate": bool(np.isfinite(res["gain_R_vs_V"]["all"]["spearman"])
                                     and res["gain_R_vs_V"]["all"]["spearman"] >= 0.5)}
-    stop = all(x["oracle_below_half_point"] for x in out.values())
+    stop = all(x["all_below_half_point"] for x in out.values())
     m = out.get(main) or next(iter(out.values()))
     if m["method_signal"]:
         verdict = "SEGNALE DI METODO"
@@ -379,7 +380,7 @@ RULE_TEXT = ("Regola fissata il 9 dicembre 2026 prima di vedere i numeri sulle 1
              "SEGNALE DI METODO se una scelta per classe che non usa etichette delle classi nuove (seen_R, seen_R_text, "
              "entropy_R), scelta su R, batte su V il miglior candidato fisso scelto su R di almeno 1 punto di mIoU a 19 classi, "
              "con limite basso al 95% sopra zero. MARGINE C'È se lo fa solo oracle_R. STOP PER QUESTI ADATTATORI se oracle_R "
-             "resta sotto 0,5 punti in entrambe le varianti. I guadagni per classe si ripetono se la correlazione di Spearman "
+             "e le tre scelte legittime restano sotto 0,5 punti in entrambe le varianti. I guadagni per classe si ripetono se la correlazione di Spearman "
              "fra R e V è almeno 0,5.")
 
 
