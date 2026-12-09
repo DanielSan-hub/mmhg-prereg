@@ -1,0 +1,54 @@
+# MMHG · test delle correzioni per dominio su S²-Corr ViT-L (studio separato dalla preregistrazione del 6 dicembre).
+# Domanda: sul checkpoint ufficiale CS-7 di S²-Corr, quanto guadagnano su ACDC, BDD100K e Mapillary tre correzioni
+# economiche scelte per dominio CON le etichette (offset per classe, ritorno parziale verso i pesi CLIP pre-addestrati,
+# scelta dei modelli di frase)? Ogni scelta si fa su una metà delle immagini e si misura sull'altra.
+# La sezione `regola` è fissata prima dei dati: non va cambiata dopo aver visto un solo numero.
+# ${MMHG_HOME} viene da mmhg.env (setup.sh). Passi: ./domini.sh dati | misura | analisi | stato
+paths:
+  s2corr_repo: "${MMHG_HOME}/s2_corr"              # commit eb5802df (setup.sh), lo stesso della preregistrazione
+  zips: "${HOME}/dati_domini"                      # dove la persona mette gli zip scaricati (DOMINI_ZIP lo cambia)
+  data: "${MMHG_HOME}/data/domini"                 # immagini ed etichette estratte (solo le parti che servono)
+  manifest: "${MMHG_HOME}/manifests/domini_v1.json"
+  out: "${MMHG_HOME}/runs/domini_v1"               # studio nuovo: non tocca runs/prereg_v1
+
+model:
+  config: configs/cs7_catseg_vitl.yaml             # relativo a s2corr_repo (EVA02-CLIP ViT-L/14, 448)
+  eva_weights: "${MMHG_HOME}/weights/EVA02_CLIP_L_336_psz14_s6B.pt"   # Hugging Face, QuanSun/EVA-CLIP
+  checkpoint: "${MMHG_HOME}/weights/s2corr_cs7_vitl.pth"              # checkpoint ufficiale CS-7 (README di S²-Corr)
+  checkpoint_drive_id: 1O5U0RVfuz_Gx3kNPXJXISY05cGvbB1Fo
+  class_json: datasets/cityscapes_19.json          # vocabolario di test del benchmark (Dv-19)
+  device: cuda
+  opts: ["MODEL.SEM_SEG_HEAD.ENABLE_HIGH_RES", "False", "TEST.SLIDING_WINDOW", "True",
+         "MODEL.SEM_SEG_HEAD.POOLING_SIZES", "[1,1]"]   # come eval_7to19.sh
+
+domains:                                           # quante immagini deve trovare `dati` (articolo, tabella 6)
+  acdc: {expected: 1600, paper_miou: 54.3}          # ACDC train, 4 condizioni da 400
+  bdd: {expected: 1000, paper_miou: 53.1}           # BDD100K val
+  mapillary: {expected: 2000, paper_miou: 60.0}     # Mapillary Vistas val, etichette v1.2 portate a 19 classi
+
+halves:                                            # le due metà di ogni dominio, fissate da `dati` prima di ogni misura
+  seed: 0
+  acdc_block: 10                                   # ACDC: blocchi di 10 fotogrammi consecutivi della stessa sequenza
+  extra_seeds: [1, 2]                              # altre due divisioni, solo per mostrare quanto dipende dalla divisione
+
+corrections:
+  # Interpolazione dei pesi CLIP: theta(a) = theta_pre + a (theta_ft - theta_pre); a = 1 è S²-Corr com'è.
+  alphas: [0.0, 0.25, 0.5, 0.75]
+  # Modelli di frase per il testo delle classi (a = 1). Il modello ufficiale è "multi_domain" (10 frasi).
+  templates: [single, imagenet_select, imagenet]
+  # Offset per classe sui logit log(p / (1 - p)) dell'uscita ufficiale, adattati sui pixel campionati.
+  sample_per_class: 32                             # pixel campionati per classe presente in ogni immagine
+  offset_grid: [-6.0, 6.0, 0.05]                   # valori provati per ogni offset (min, max, passo)
+  offset_sweeps: 6                                 # giri di ricerca coordinata, al massimo
+
+analysis:
+  bootstrap: 2000
+  seed: 0
+
+regola:
+  approvata: false                # true solo dopo la scelta della persona sulla scheda del 9 dicembre 2026
+  riproduzione_tolleranza: 1.0    # |mIoU della base misurata - articolo| in ogni dominio, altrimenti non si legge nulla
+  avanti: 3.0                     # media sui 3 domini del margine trasferito della famiglia migliore
+  stop: 1.0                       # tutte le famiglie sotto questa media: la strada si chiude
+  ic_domini_minimi: 2             # per AVANTI: IC 95% del margine trasferito sopra 0 in almeno 2 domini su 3
+  parte_specifica: 1.0            # AVANTI «per dominio» se (per dominio - una scelta per tutti) >= 1.0, altrimenti «globale»
