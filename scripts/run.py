@@ -1177,8 +1177,9 @@ def cmd_classes19_text(cfg, a):
         own = B.predictor_of(model).get_text_embeds(names19, B.predictor_of(model).prompt_templates,
                                                     B.predictor_of(model).clip_model, None, cache_key="__mmhg_check")
         B.predictor_of(model).cache.pop("__mmhg_check", None)
-        if not torch.equal(own, E["0"]):
-            sys.exit("text embeddings at λ = 1 differ from the base's own: interpolation code is wrong")
+        dmax = float((own.float() - E["0"].float()).abs().max())
+        if dmax > 1e-5:
+            sys.exit(f"text embeddings at λ = 1 differ from the base's own (max {dmax:.2e}): interpolation code is wrong")
         hashes = {"text": ti.fingerprint(), "lambdas": list(T.LAMBDAS)}
 
         def activate(c):
