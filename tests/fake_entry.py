@@ -33,7 +33,7 @@ if script.endswith("train_base_T.py"):
         torch.save(m.state_dict(), out / "model_final.pth")
         print(f"[fake] base saved to {out / 'model_final.pth'}")
     sys.exit(0)
-if script.endswith("run.py"):
+if script.endswith(("run.py", "pozzi.py")):
     from mmhg import s2corr_bridge as B
     from run_prereg_fake import fake_build_model
     B.build_model = fake_build_model
