@@ -415,6 +415,7 @@ def exact_fp32():
     def _no_autocast(*a, **k):
         return torch.autocast(device_type="cuda", enabled=False) if torch.cuda.is_available() else contextlib.nullcontext()
 
+    _no_autocast.mmhg_exact_fp32 = True      # read by exact_fp32_ok(): the official head's autocast is off
     torch.cuda.amp.autocast = _no_autocast
     try:
         yield
@@ -433,9 +434,25 @@ def exact_fp32_settle():
 
 
 def exact_fp32_ok() -> bool:
-    """True when matmul/conv run in full fp32 (checked before every pilot/signature readout)."""
+    """True inside `exact_fp32()` with its settings in force: matmul and convolutions in full fp32 (no TF32)
+    and the official head's autocast switched off. Checked before every readout (`require_exact_fp32`)."""
     return (not torch.backends.cuda.matmul.allow_tf32 and not torch.backends.cudnn.allow_tf32
-            and torch.get_float32_matmul_precision() == "highest")
+            and torch.get_float32_matmul_precision() == "highest"
+            and bool(getattr(torch.cuda.amp.autocast, "mmhg_exact_fp32", False)))
+
+
+def require_exact_fp32() -> None:
+    """Stop a readout (E, J, central differences) that would not run in full fp32. The preregistration
+    fixes "eval, fp32 senza TF32" for every readout: TF32 or fp16 rounding (about 5e-4 relative) would
+    swamp E at small alpha and the 1% code check of J. Called by probes._readouts_now."""
+    if not exact_fp32_ok():
+        raise RuntimeError(
+            "readout outside full fp32: matmul TF32 %s, cuDNN TF32 %s, matmul precision %r, official autocast "
+            "switched off %s. Readouts must run inside s2corr_bridge.exact_fp32(), with exact_fp32_settle() "
+            "after load_model (which sets the precision to 'high' as the official train_net does)."
+            % (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32,
+               torch.get_float32_matmul_precision(),
+               bool(getattr(torch.cuda.amp.autocast, "mmhg_exact_fp32", False))))
 
 
 def scores(model, img: np.ndarray, grad: bool = False) -> torch.Tensor:

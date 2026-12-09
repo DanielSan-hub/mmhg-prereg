@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tests"))
 
 from fake_s2corr import FakeS2Corr  # noqa: E402
-from mmhg import probes as P, regions as RG  # noqa: E402
+from mmhg import probes as P, regions as RG, s2corr_bridge as B  # noqa: E402
 from mmhg.adapters import AdapterBank, S2CORR_EVA_TARGETS  # noqa: E402
 from mmhg.manifest import CS7_NAMES  # noqa: E402
 
@@ -38,6 +38,9 @@ def label_map(H=96, W=160, seed=0):
     lab[H - 6:, :] = 255
     img = (rng.uniform(0, 255, (H, W, 3))).astype(np.uint8)
     return img, lab
+
+
+TF32_CUDNN_BEFORE = torch.backends.cudnn.allow_tf32
 
 
 def main():
@@ -81,6 +84,36 @@ def main():
         bank.activate(None)
     res["scaled_alpha1_bitwise_equal"] = bool(torch.equal(ref, alt))
 
+    # readouts refuse to run outside exact fp32 (TF32 on, or the official autocast not switched off)
+    try:
+        P._readouts_now(model, img, [slots])
+        res["readout_refused_outside_exact_fp32"] = False
+    except RuntimeError:
+        res["readout_refused_outside_exact_fp32"] = True
+    with B.exact_fp32():
+        B.exact_fp32_settle()
+        torch.set_float32_matmul_precision("high")                       # as a second load_model would
+        try:
+            P._readouts_now(model, img, [slots])
+            res["readout_refused_with_tf32_inside_block"] = False
+        except RuntimeError:
+            res["readout_refused_with_tf32_inside_block"] = True
+    with B.exact_fp32():
+        B.exact_fp32_settle()
+        _measure(model, bank, img, slots, res)
+    res["settings_restored_after_block"] = (not B.exact_fp32_ok()
+                                            and torch.backends.cudnn.allow_tf32 == TF32_CUDNN_BEFORE)
+
+    print(res)
+    bad = [k for k, v in res.items() if v is False]
+    if res["J_block_vs_central_difference_max_rel_err"] > 1e-4 or res["J_total_additive_max_rel_err"] > 1e-4:
+        bad.append("J accuracy")
+    if bad:
+        sys.exit(f"READOUT TESTS FAILED: {bad}")
+    print("READOUT TESTS OK (fake model, double precision)")
+
+
+def _measure(model, bank, img, slots, res):
     dst = P.correction_stacks(bank, ["a", "b"])
     J, m0 = P.sensitivity_J(model, bank, img, slots, dst)                 # [S, 2, n_blocks]
     blocks = bank.blocks()
@@ -112,14 +145,6 @@ def main():
     res["gradient_point_matters"] = bool(not np.allclose(Jat, J))
     res["base_restored"] = all(l.active is None for l in bank.layers.values())
     res["originals_frozen_again"] = all(not p.requires_grad for p in bank.originals().values())
-
-    print(res)
-    bad = [k for k, v in res.items() if v is False]
-    if res["J_block_vs_central_difference_max_rel_err"] > 1e-4 or res["J_total_additive_max_rel_err"] > 1e-4:
-        bad.append("J accuracy")
-    if bad:
-        sys.exit(f"READOUT TESTS FAILED: {bad}")
-    print("READOUT TESTS OK (fake model, double precision)")
 
 
 if __name__ == "__main__":

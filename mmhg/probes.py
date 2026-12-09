@@ -89,7 +89,7 @@ def save_signatures(path: str, sigs: Dict[str, Dict[str, np.ndarray]], meta: Dic
 # z = logit of S²-Corr's final per-pixel score (s2corr_bridge.logit). theta = base weights of the LoRA
 # layers (visual q/v projections). D = B A * scale. J is computed per transformer block (J_b) and the
 # total is their sum (additivity). Every quantity here is computed in eval mode, fp32 without TF32
-# (s2corr_bridge.exact_fp32), on the full-resolution output.
+# (s2corr_bridge.exact_fp32, enforced before each readout), on the full-resolution output.
 # =====================================================================================================
 from dataclasses import dataclass  # noqa: E402
 
@@ -131,6 +131,7 @@ def readout_vector(z: torch.Tensor, slots: List[Slot]) -> torch.Tensor:
 
 def _readouts_now(model, img, slot_groups, grad: bool = False):
     from . import s2corr_bridge as B
+    B.require_exact_fp32()          # every E, J and central difference passes here
     p = B.scores(model, img, grad=grad)
     z = B.logit(p)
     return [readout_vector(z, sl) for sl in slot_groups]
