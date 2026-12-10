@@ -8,7 +8,8 @@
      loses; the fitted offsets recover a known bias;
   3. measurement on tests/fake_s2corr.FakeSW: the code check passes (corrector == untouched official call, memo,
      weight restore, alpha has an effect), chunks are written and resumed, the arrays are consistent;
-  4. the whole `misura` + `analisi` flow of scripts/domini.py on the fake model, the report and every decision path.
+  4. the whole `misura` + `analisi` flow of scripts/domini.py on the fake model, the report and every decision path;
+  7. the per-class text add-on: the entropy choice on known statistics, and its analysis and decision on known effects.
 """
 from __future__ import annotations
 
@@ -204,16 +205,28 @@ def test_measure(tmp: Path):
     corr_cfg = {"alphas": [0.0, 0.5], "templates": ["single", "imagenet"]}
     configs = DM.config_list(corr_cfg)
     assert [c["name"] for c in configs] == ["base", "t_single", "t_imagenet", "a0.5", "a0"], configs
-    corr = DM.Corrector(model, theta_pre, configs, tpl)
+    tp = {"attivo": True, "lambdas": [0.5, 0.0], "regole_fisse": {"u0": 0.0}, "classi_viste": [0, 1, 2, 8, 10, 11, 13],
+          "min_pixel": 1, "min_quota": 0.5}
+    extra = DM.extra_list(tp)
+    assert [c["name"] for c in extra] == ["l0.5", "l0", "u0"], extra
+    assert DM.extra_list({"attivo": False}) == [] and DM.expert_names(extra) == ["base", "l0.5", "l0"]
+    corr = DM.Corrector(model, theta_pre, configs + extra, tpl)
     dr = corr.delta_report()
     assert dr["n_tensors"] == 2 * 4 + 1, dr               # 4 blocks x (q, v) + text in_proj
+    assert corr.text_names == ["text.in_proj_weight"], corr.text_names
     corr.prepare_text()
+    # the prior takes the seen classes from the base and the others from the expert at lambda 0
+    for c in range(19):
+        src = "base" if c in tp["classi_viste"] else "l0"
+        assert torch.equal(corr.emb["u0"][c], corr.emb[src][c]), c
+    assert not torch.equal(corr.emb["l0"], corr.emb["base"]) and corr.weights_are_released()
     found, _ = DD.scan(str(tmp / "zips"))
     items = DD.extract(found, str(tmp / "data"), log=lambda *_: None)
     man = DD.build_manifest(items, [0], 2)
     ds = DM.DomainImages(man["domains"]["bdd"]["items"], str(tmp / "data"), 48, 96, 8)
-    chk = DM.code_check(corr, [ds[0], ds[1]], configs, torch.device("cpu"))
+    chk = DM.code_check(corr, [ds[0], ds[1]], configs, torch.device("cpu"), extra=extra)
     assert chk["ok"], chk
+    assert chk["text_lambda1_embedding"] <= 1e-6 and chk["text_restored"] and chk["text_effect_min"] > 1e-3, chk
     # a broken corrector must fail the check: weights not restored exactly
     k0 = next(iter(corr.ft))
     noise = 0.5 * torch.randn(corr.ft[k0].shape, generator=torch.Generator().manual_seed(3))
@@ -224,13 +237,39 @@ def test_measure(tmp: Path):
     corr.alpha = None; corr.set_alpha(1.0)
     assert DM.code_check(corr, [ds[0]], configs, torch.device("cpu"))["ok"]
     out = tmp / "run"
-    meta = {"configs": [c["name"] for c in configs], "domain_hash": DD.domain_hash(man, "bdd"), "sample_per_class": 8}
+    meta = {"configs": [c["name"] for c in configs], "domain_hash": DD.domain_hash(man, "bdd"), "sample_per_class": 8,
+            "extra": [c["name"] for c in extra]}
     r1 = DM.measure_domain(corr, man["domains"]["bdd"]["items"], "bdd", str(tmp / "data"), str(out), configs, info, meta,
-                           8, chunk=4, workers=0, device=torch.device("cpu"), log=lambda *_: None)
+                           8, chunk=4, workers=0, device=torch.device("cpu"), log=lambda *_: None, extra=extra)
     assert r1["done"] == 10
     r2 = DM.measure_domain(corr, man["domains"]["bdd"]["items"], "bdd", str(tmp / "data"), str(out), configs, info, meta,
-                           8, chunk=4, workers=0, device=torch.device("cpu"), log=lambda *_: None)
+                           8, chunk=4, workers=0, device=torch.device("cpu"), log=lambda *_: None, extra=extra)
     assert r2["done"] == 0                                  # resumed: nothing to redo
+    meta_other = dict(meta, extra=["l0.5"])
+    assert not DM.chunk_meta_ok(DM.chunk_path(str(out), "bdd", 0), meta_other)   # other add-on: chunks are redone
+    light = DM.load_light(str(out), "bdd", meta)
+    assert light["conf_x"].shape == (10, 3, 19, 19) and light["stats"].shape == (10, 3, 2, 19)
+    items_b = man["domains"]["bdd"]["items"]
+    for i, it in enumerate(items_b):                        # statistics cover every pixel (no labels involved)
+        lab = np.asarray(Image.open(tmp / "data" / it["label"]))
+        assert np.allclose(light["stats"][i, :, 0].sum(-1), lab.size), i
+        assert (light["stats"][i, :, 1] <= light["stats"][i, :, 0] + 1e-9).all()      # normalized entropy <= 1
+        assert light["conf_x"][i].sum(axis=(1, 2)).tolist() == [int((lab != 255).sum())] * 3
+    assert (light["conf0"] != light["conf_x"][:, 1]).any()  # the lambda 0 expert changes some pixels
+    # second pass: a mix taking every class from one expert reproduces that expert exactly
+    experts = DM.expert_names(extra)
+    mix = {"A": corr.mix_embedding([0] * 19, experts), "B": corr.mix_embedding([2] * 19, experts)}
+    mmeta = {"domain_hash": meta["domain_hash"], "extra": meta["extra"], "assign_hash": "prova"}
+    m1 = DM.measure_mix(corr, items_b, "bdd", str(tmp / "data"), str(out), mix, "0", info, mmeta, 8, chunk=4,
+                        workers=0, device=torch.device("cpu"), log=lambda *_: None)
+    m2 = DM.measure_mix(corr, items_b, "bdd", str(tmp / "data"), str(out), mix, "0", info, mmeta, 8, chunk=4,
+                        workers=0, device=torch.device("cpu"), log=lambda *_: None)
+    assert m1["done"] == 10 and m2["done"] == 0
+    mx = DM.load_mix(str(out), "bdd", mmeta)
+    hv = np.array([it["halves"]["0"] for it in items_b])
+    assert [str(x) for x in mx["ids"]] == [it["id"] for it in items_b]
+    assert (mx["conf_mix"][hv == "A"] == light["conf0"][hv == "A"]).all()
+    assert (mx["conf_mix"][hv == "B"] == light["conf_x"][hv == "B", 1]).all()
     raw = DM.load_domain(str(out), "bdd", meta)
     assert raw["conf"].shape == (10, len(configs), 19, 19)
     # confusion totals = valid pixels; left part inside the whole
@@ -269,6 +308,8 @@ def write_cfg(tmp: Path, counts, approved=True) -> Path:
     cfg["halves"]["acdc_block"] = 2
     cfg["regola"]["approvata"] = approved
     cfg["regola"]["riproduzione_tolleranza"] = 100.0      # the fake model is random: let the report print the table
+    cfg["testo_per_classe"]["lambdas"] = [0.5, 0.0]
+    cfg["testo_per_classe"]["min_pixel"] = 50
     p = tmp / f"domini_{'ok' if approved else 'no'}.yaml"
     p.write_text(yaml.safe_dump(cfg, allow_unicode=True))
     return p
@@ -304,9 +345,19 @@ def run_flow(tmp: Path):
     rc = SD.cmd_misura(cfg)
     assert rc == 0, rc
     rep = (Path(cfg["paths"]["out"]) / "analisi" / "report.md").read_text()
-    assert "DECISIONE:" in rep and "Base S²-Corr" in rep
+    assert "DECISIONE:" in rep and "Base S²-Corr" in rep and "DECISIONE TESTO:" in rep
     R = json.loads((Path(cfg["paths"]["out"]) / "analisi" / "risultati.json").read_text())
     assert set(R["split0"]["per_domain"]) == {"offset", "interpolazione", "modelli", "tutte"}
+    assert set(R["testo"]["per_domain"]) == set(DD.DOMAINS) and "mix" in R["testo"]["mean"]
+    scelte = json.loads((Path(cfg["paths"]["out"]) / "testo" / "scelte.json").read_text())
+    assert set(scelte) == set(DD.DOMAINS) and all(len(v["choices"]["A"]) == 19 for v in scelte.values())
+    assert SD.cmd_misura(cfg) == 0                          # rerun: everything resumed, same choices, same report
+    cfg3 = load_yaml(p_ok); cfg3["testo_per_classe"]["min_quota"] = 0.25
+    try:
+        SD.cmd_analisi(cfg3)
+        raise AssertionError("analisi must refuse an add-on changed after registration")
+    except SystemExit as e:
+        assert "cambiato dopo la registrazione" in str(e)
     # a changed rule after registration is refused
     cfg2 = load_yaml(p_ok); cfg2["regola"]["avanti"] = 2.0
     try:
@@ -436,6 +487,66 @@ def test_analysis_known_effects(tmp: Path):
     print("   " + DA.short_report(R).replace("\n", "\n   "))
 
 
+def test_text_addon():
+    from mmhg import domini_testo as DT
+
+    # choice: lowest mean entropy among candidates with enough pixels (>= min_pixels and >= min_keep x base)
+    C = 19
+    st = np.zeros((1, 3, 2, C))
+    st[0, :, 0, :] = 5000.0
+    st[0, :, 1, :] = 0.5 * 5000                              # every candidate: mean entropy 0.5
+    st[0, 1, 1, 0] = 0.3 * 5000                              # class 0: candidate 1 better ...
+    st[0, 2, 0, 0], st[0, 2, 1, 0] = 2000.0, 0.1 * 2000      # ... candidate 2 even better, but too few pixels
+    st[0, 0, 0, 1] = 500.0                                   # class 1: the base predicts it too rarely -> base
+    st[0, 1, 1, 1] = 0.1 * 5000
+    st[0, 1, 1, 2] = st[0, 2, 1, 2] = 0.2 * 5000             # class 2: tie -> the lower index
+    st[0, 1, 1, 3] = 0.6 * 5000                              # class 3: the base is the best
+    ch = DT.choose_entropy(st, 1000, 0.5)
+    assert ch[:4] == [1, 0, 1, 0] and ch[4:] == [0] * 15, ch
+    # analysis: a mix that fixes 60% of rider pixels taken for person, in every domain; priors do nothing
+    rng = np.random.default_rng(11)
+
+    def dom_data(n, effect, prior_effect):
+        conf0 = np.zeros((n, C, C)); conf_x = np.zeros((n, 3, C, C)); conf_mix = np.zeros((n, C, C))
+        for i in range(n):
+            cm = np.diag(rng.integers(200, 400, C).astype(float))
+            cm[12, 12] = 40.0; cm[12, 11] = 160.0             # rider mostly taken for person
+            cm += rng.integers(0, 6, (C, C))
+            mixed = cm.copy(); mv = np.floor(effect * cm[12, 11]); mixed[12, 11] -= mv; mixed[12, 12] += mv
+            pri = cm.copy(); mp = np.floor(prior_effect * cm[12, 11]); pri[12, 11] -= mp; pri[12, 12] += mp
+            conf0[i], conf_mix[i] = cm, mixed
+            conf_x[i, 0], conf_x[i, 1], conf_x[i, 2] = cm, cm, pri
+        halves = ["A" if i % 2 == 0 else "B" for i in range(n)]
+        groups = [f"g{i // 2}" for i in range(n)]
+        return {"conf0": conf0, "conf_x": conf_x, "conf_mix": conf_mix, "halves": halves, "groups": groups,
+                "choices": {"A": [0] * 12 + [1] + [0] * 6, "B": [0] * 12 + [2] + [0] * 6}}
+
+    rule = {"testo_soglia": 1.0, "testo_nuovo": 0.5}
+    names_x, experts = ["l0.5", "l0", "u0"], ["base", "l0.5", "l0"]
+    seen = [0, 1, 2, 8, 10, 11, 13]
+    per = {k: dom_data(60, 0.6, 0.0) for k in DD.DOMAINS}
+    R = DT.analyse_text(per, names_x, experts, ["u0"], seen, 300, rng)
+    direct = float(np.mean([F.miou(per[k]["conf_mix"].sum(0)) - F.miou(per[k]["conf0"].sum(0)) for k in DD.DOMAINS]))
+    assert abs(R["mean"]["mix"]["mean"] - direct) < 0.3, (R["mean"]["mix"], direct)
+    assert R["mean"]["mix"]["mean"] > 2.0 and R["mean"]["mix"]["ci"][0] > 0
+    assert DT.decide_text(R, rule, True)["label"] == "TIENE ED È NUOVA"
+    assert DT.decide_text(R, rule, False)["label"] == "NON SI LEGGE"
+    assert R["per_domain"]["acdc"]["choices"]["A"] == {"rider": "l0.5"}
+    # rider (unseen) gains the most; person (seen) gains a little too, as its false positives drop
+    top = list(R["per_class_mean"]["top"])
+    assert R["per_class_mean"]["unseen"] > 0 and top[0] == "rider", R["per_class_mean"]
+    per2 = {k: dom_data(60, 0.6, 0.6) for k in DD.DOMAINS}   # the fixed prior does the same: not new
+    R2 = DT.analyse_text(per2, names_x, experts, ["u0"], seen, 300, rng)
+    assert DT.decide_text(R2, rule, True)["label"] == "TIENE, MA NON BATTE LE REGOLE FISSE"
+    per3 = {k: dom_data(60, 0.0, 0.0) for k in DD.DOMAINS}   # no effect
+    R3 = DT.analyse_text(per3, names_x, experts, ["u0"], seen, 300, rng)
+    assert DT.decide_text(R3, rule, True)["label"] == "NON TIENE" and abs(R3["mean"]["mix"]["mean"]) < 1e-9
+    R["decision"] = DT.decide_text(R, rule, True)
+    print(f"7. testo per classe: ok (scelta per entropia; effetto noto {R['mean']['mix']['mean']:+.1f}, "
+          f"diretto {direct:+.1f}; decisioni TIENE/NON NUOVA/NON TIENE)")
+    print("   " + "\n   ".join(DT.report_lines(R)))
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix="domini_test_"))
     try:
@@ -445,6 +556,7 @@ def main():
         run_flow(tmp)
         test_decisions()
         test_analysis_known_effects(tmp)
+        test_text_addon()
         print("TUTTE LE PROVE PASSATE")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -20,6 +20,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -50,6 +52,7 @@ def sha256_file(path: str, cache: bool = True) -> str:
 
 def rule_hash(cfg: dict) -> str:
     core = {k: cfg[k] for k in ("regola", "corrections", "halves", "domains", "analysis")}
+    core["testo_per_classe"] = cfg.get("testo_per_classe")
     core["regola"] = {k: v for k, v in core["regola"].items() if k != "approvata"}
     return hashlib.sha256(json.dumps(core, sort_keys=True).encode()).hexdigest()[:12]
 
@@ -201,9 +204,21 @@ def cmd_dati(cfg: dict) -> int:
 
 
 # ------------------------------------------------------------------ misura
+def _extra(cfg: dict) -> list:
+    from mmhg import domini_measure as DM
+    return DM.extra_list(cfg.get("testo_per_classe"))
+
+
 def _metas(cfg: dict, man: dict, names) -> dict:
-    return {dom: {"configs": list(names), "domain_hash": DD.domain_hash(man, dom),
+    extra = [c["name"] for c in _extra(cfg)]
+    return {dom: {"configs": list(names), "domain_hash": DD.domain_hash(man, dom), "extra": extra,
                   "sample_per_class": int(cfg["corrections"]["sample_per_class"])} for dom in DD.DOMAINS}
+
+
+def _mix_meta(cfg: dict, man: dict, dom: str, choices: dict) -> dict:
+    from mmhg import domini_testo as DT
+    return {"domain_hash": DD.domain_hash(man, dom), "extra": [c["name"] for c in _extra(cfg)],
+            "assign_hash": DT.assign_hash(choices)}
 
 
 def _registration(cfg: dict, man: dict, names) -> dict:
@@ -211,7 +226,7 @@ def _registration(cfg: dict, man: dict, names) -> dict:
     out = Path(cfg["paths"]["out"])
     p = out / "registrazione.json"
     reg = {"rule_hash": rule_hash(cfg), "manifest_hash": man["hash"], "configs": list(names),
-           "domain_hashes": {d: DD.domain_hash(man, d) for d in DD.DOMAINS}}
+           "extra": [c["name"] for c in _extra(cfg)], "domain_hashes": {d: DD.domain_hash(man, d) for d in DD.DOMAINS}}
     if p.exists():
         old = json.loads(p.read_text())
         diff = [k for k in reg if old.get(k) != reg[k]]
@@ -248,13 +263,14 @@ def cmd_misura(cfg: dict, max_images=None) -> int:
     if cfg["model"].get("device", "cuda") == "cuda" and not torch.cuda.is_available():
         raise SystemExit("Nessuna GPU visibile da torch.")
     configs = DM.config_list(cfg["corrections"])
+    extra = DM.extra_list(cfg.get("testo_per_classe"))
     names = [c["name"] for c in configs]
     reg = _registration(cfg, man, names)
     say(f"Registrazione: regola {reg['rule_hash']}, manifest {reg['manifest_hash']}, del {reg['created']}")
     t0 = time.time()
     model, d2cfg, theta_pre, info = DM.build_official(cfg)
     tpl = DM.template_sets(model.sem_seg_head.predictor.prompt_templates)
-    corr = DM.Corrector(model, theta_pre, configs, tpl)
+    corr = DM.Corrector(model, theta_pre, configs + extra, tpl)
     del theta_pre
     dr = corr.delta_report()
     say(f"Modello ufficiale caricato ({time.time() - t0:.0f} s). Pesi CLIP cambiati dall'addestramento: "
@@ -263,6 +279,9 @@ def cmd_misura(cfg: dict, max_images=None) -> int:
     if dr["n_tensors"] == 0:
         raise SystemExit("Il checkpoint non cambia nessun peso CLIP rispetto a EVA02-CLIP-L: l'interpolazione non "
                          "avrebbe senso. Mandami questa riga.")
+    if extra and not corr.text_names:
+        raise SystemExit("Il checkpoint non cambia nessun peso del testo di CLIP: la prova per classe non avrebbe senso. "
+                         "Mandami questa riga.")
     corr.prepare_text()
     dev = next(model.parameters()).device
     out = cfg["paths"]["out"]
@@ -274,25 +293,99 @@ def cmd_misura(cfg: dict, max_images=None) -> int:
     for dom in DD.DOMAINS:
         ds = DM.DomainImages(man["domains"][dom]["items"], data, info["min_size_test"], info["max_size_test"], k)
         samples += [ds[0], ds[1]]
-    chk = DM.code_check(corr, samples, configs, dev)
+    chk = DM.code_check(corr, samples, configs, dev, extra=extra)
     cpath = Path(out) / "controllo_codice.json"
     cpath.write_text(json.dumps(chk, indent=1))
     say(f"Controllo del codice: {'OK' if chk['ok'] else 'NON PASSATO'} · differenza massima base/ufficiale "
         f"{chk['worst']['base_vs_official']:.1e}, memo {chk['worst']['memo']:.1e}, ripristino {chk['worst']['restore']:.1e}, "
         f"effetto minimo di alpha {chk['alpha_effect_min']:.1e}")
+    if extra:
+        say(f"  testo: λ = 1 contro la base {chk['text_lambda1_embedding']:.1e}, pesi ripristinati "
+            f"{'sì' if chk['text_restored'] else 'NO'}, miscela tutta base {chk['worst']['mix_identity']:.1e}, "
+            f"effetto minimo del testo {chk['text_effect_min']:.1e}")
     if not chk["ok"]:
         say(f"Mi fermo prima di misurare. Dettagli in {cpath}: mandami queste righe.")
         return 3
     workers = max(0, min(6, (os.cpu_count() or 2) - 2))
     for dom in DD.DOMAINS:
-        say(f"Misura {dom} ({len(configs)} configurazioni per immagine)")
+        say(f"Misura {dom} ({len(configs) + len(extra)} configurazioni per immagine)")
         DM.measure_domain(corr, man["domains"][dom]["items"], dom, data, out, configs, info, metas[dom], k,
-                          workers=workers, device=dev, log=say, max_images=max_images)
+                          workers=workers, device=dev, log=say, max_images=max_images, extra=extra)
+    if extra:
+        _misura_testo(cfg, man, corr, extra, metas, info, dev, workers, max_images)
     say(f"Misura finita in {(time.time() - t0) / 60:.0f} min. Analisi:")
     del model, corr
     if max_images is not None:
         return 0
     return cmd_analisi(cfg)
+
+
+def _misura_testo(cfg: dict, man: dict, corr, extra: list, metas: dict, info: dict, dev, workers: int, max_images) -> None:
+    """Add-on, second pass: per-class choice without labels on each half (from the statistics just measured),
+    written to disk, then applied to the other half in one forward pass per image."""
+    from mmhg import domini_measure as DM
+    from mmhg import domini_testo as DT
+
+    tp = cfg["testo_per_classe"]
+    out = Path(cfg["paths"]["out"])
+    key = str(cfg["halves"]["seed"])
+    experts = DM.expert_names(extra)
+    sp = out / "testo" / "scelte.json"
+    saved = json.loads(sp.read_text()) if sp.exists() else {}
+    for dom in DD.DOMAINS:
+        items = man["domains"][dom]["items"]
+        if max_images is not None:
+            items = items[:max_images]
+        raw = DM.load_light(str(out), dom, metas[dom])
+        st = DT._align(items, raw["ids"], {"stats": raw["stats"]}, dom)["stats"]
+        choices = DT.choices_by_half(st, [it["halves"][key] for it in items], tp)
+        if dom in saved and saved[dom]["choices"] != choices:
+            raise SystemExit(f"{dom}: le scelte per classe non coincidono con quelle già salvate in {sp}. Mandami questa riga.")
+        saved[dom] = {"choices": choices, "experts": experts, "created": saved.get(dom, {}).get("created")
+                      or time.strftime("%Y-%m-%d %H:%M")}
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(json.dumps(saved, indent=1))
+        changed = {h: [DT.CLASSES[c] + " " + experts[a] for c, a in enumerate(v) if a != 0] for h, v in choices.items()}
+        say(f"  {dom}: scelte per classe senza etichette · metà A: {', '.join(changed['A']) or 'tutte base'} · "
+            f"metà B: {', '.join(changed['B']) or 'tutte base'}")
+        mix_by_half = {"A": corr.mix_embedding(choices["B"], experts), "B": corr.mix_embedding(choices["A"], experts)}
+        DM.measure_mix(corr, man["domains"][dom]["items"], dom, cfg["paths"]["data"], str(out), mix_by_half, key, info,
+                       _mix_meta(cfg, man, dom, choices), int(cfg["corrections"]["sample_per_class"]),
+                       workers=workers, device=dev, log=say, max_images=max_images)
+
+
+def analisi_testo(cfg: dict, man: dict, metas: dict, repro_ok: bool, log=print) -> dict:
+    from mmhg import domini_measure as DM
+    from mmhg import domini_testo as DT
+
+    tp = cfg["testo_per_classe"]
+    out = cfg["paths"]["out"]
+    extra = _extra(cfg)
+    names_x = [c["name"] for c in extra]
+    experts = DM.expert_names(extra)
+    priors = [c["name"] for c in extra if "prior" in c]
+    key = str(cfg["halves"]["seed"])
+    saved = json.loads((Path(out) / "testo" / "scelte.json").read_text())
+    per_dom = {}
+    for dom in DD.DOMAINS:
+        items = man["domains"][dom]["items"]
+        raw = DM.load_light(out, dom, metas[dom])
+        a = DT._align(items, raw["ids"], {k: raw[k] for k in ("conf0", "conf_x", "stats")}, dom)
+        choices = DT.choices_by_half(a["stats"], [it["halves"][key] for it in items], tp)
+        if choices != saved[dom]["choices"]:
+            raise SystemExit(f"{dom}: le scelte ricalcolate non coincidono con quelle salvate prima della miscela")
+        mx = DM.load_mix(out, dom, _mix_meta(cfg, man, dom, choices))
+        a.update(DT._align(items, mx["ids"], {"conf_mix": mx["conf_mix"]}, dom))
+        per_dom[dom] = {"conf0": a["conf0"].astype(np.float64), "conf_x": a["conf_x"].astype(np.float64),
+                        "conf_mix": a["conf_mix"].astype(np.float64), "choices": choices,
+                        "halves": [it["halves"][key] for it in items], "groups": [it["group"] for it in items]}
+    rng = np.random.default_rng(int(cfg["analysis"]["seed"]) + 1)
+    R = DT.analyse_text(per_dom, names_x, experts, priors, [int(c) for c in tp["classi_viste"]],
+                        int(cfg["analysis"]["bootstrap"]), rng)
+    R["decision"] = DT.decide_text(R, cfg["regola"], repro_ok)
+    R["choices_created"] = {d: saved[d]["created"] for d in saved}
+    log("  testo per classe: fatto")
+    return R
 
 
 # ------------------------------------------------------------------ analisi
@@ -310,6 +403,8 @@ def cmd_analisi(cfg: dict) -> int:
     if reg["rule_hash"] != rule_hash(cfg):
         raise SystemExit("configs/domini.yaml è cambiato dopo la registrazione: la regola non si tocca dopo i dati.")
     R = DA.analyse(cfg, man, _metas(cfg, man, names), log=say)
+    if _extra(cfg):
+        R["testo"] = analisi_testo(cfg, man, _metas(cfg, man, names), R["repro_ok"], log=say)
     R["registration"] = reg
     pj, pm = DA.write_outputs(R, cfg["paths"]["out"])
     say("=" * 30 + " REPORT (copia da qui) " + "=" * 30)
@@ -340,7 +435,8 @@ def cmd_stato(cfg: dict) -> int:
     out = Path(cfg["paths"]["out"])
     for dom in DD.DOMAINS:
         n = len(list((out / "misure" / dom).glob("blocco_*.npz"))) if (out / "misure" / dom).exists() else 0
-        say(f"Misure {dom}: {n} blocchi da 50 immagini")
+        nm = len(list((out / "misure" / dom).glob("misto_*.npz"))) if (out / "misure" / dom).exists() else 0
+        say(f"Misure {dom}: {n} blocchi da 50 immagini" + (f", miscela per classe {nm}" if _extra(cfg) else ""))
     say(f"Report: {'presente (./domini.sh report)' if (out / 'analisi' / 'report.md').exists() else 'assente'}")
     return 0
 

@@ -326,6 +326,10 @@ def short_report(R: Dict) -> str:
     L.append("Scelte (metà A): " + " · ".join(f"{DOMAIN_LABEL[k]} {ch[k]['choice_A']['config']}" for k in ("acdc", "bdd", "mapillary")))
     d = R["decision"]
     L.append(f"DECISIONE: {d['label']} · {d['why']}")
+    if R.get("testo"):
+        from .domini_testo import report_lines
+        L.append("")
+        L.extend(report_lines(R["testo"]))
     return "\n".join(L)
 
 

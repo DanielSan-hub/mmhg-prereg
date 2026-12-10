@@ -41,14 +41,27 @@ corrections:
   offset_grid: [-6.0, 6.0, 0.05]                   # valori provati per ogni offset (min, max, passo)
   offset_sweeps: 6                                 # giri di ricerca coordinata, al massimo
 
+testo_per_classe:
+  # Aggiunta del 10 dicembre (proposta del thread per classe, approvata con la regola): per ogni classe, quanto
+  # riportare verso EVA02-CLIP originale SOLO i pesi del testo che S²-Corr ha cambiato (il lato immagine resta com'è),
+  # scelto SENZA etichette con l'entropia sulla metà A e applicato alla metà B in un solo passaggio, e viceversa.
+  attivo: true
+  lambdas: [0.75, 0.5, 0.25, 0.0]                  # esperti di testo; lambda = 1 è la base
+  regole_fisse: {u0: 0.0, u0.5: 0.5}               # classi viste dalla base, mai viste da questo lambda (nessuna scelta)
+  classi_viste: [0, 1, 2, 8, 10, 11, 13]           # le 7 classi di CS-7 (datasets/cityscapes_seen_7.json)
+  min_pixel: 1000                                  # un esperto è scelto per una classe solo se la predice su almeno
+  min_quota: 0.5                                   #   1000 pixel della metà e su almeno metà dei pixel della base
+
 analysis:
   bootstrap: 2000
   seed: 0
 
 regola:
-  approvata: false                # true solo dopo la scelta della persona sulla scheda del 9 dicembre 2026
+  approvata: true                 # scelta della persona sulla scheda del 10 dicembre 2026, 00:48 UTC: «Sì, con la prova per classe»
   riproduzione_tolleranza: 1.0    # |mIoU della base misurata - articolo| in ogni dominio, altrimenti non si legge nulla
   avanti: 3.0                     # media sui 3 domini del margine trasferito della famiglia migliore
   stop: 1.0                       # tutte le famiglie sotto questa media: la strada si chiude
   ic_domini_minimi: 2             # per AVANTI: IC 95% del margine trasferito sopra 0 in almeno 2 domini su 3
   parte_specifica: 1.0            # AVANTI «per dominio» se (per dominio - una scelta per tutti) >= 1.0, altrimenti «globale»
+  testo_soglia: 1.0               # prova per classe: TIENE se la media sui 3 domini batte la base di almeno 1 mIoU, IC 95% sopra 0
+  testo_nuovo: 0.5                # lettura in più, non cambia l'esito: «nuova» solo se batte anche le due regole fisse di 0,5, IC sopra 0
