@@ -52,6 +52,9 @@ st base;     ./mmhg.sh base
 st regioni;  ./mmhg.sh regioni
 st "classi (before margine: must refuse, no utilities yet)"
 if ./mmhg.sh classi; then echo "FAIL: classi ran without the margin utilities"; exit 1; fi
+st "classi19 (before margine: must refuse)"
+if TMUX=x ./mmhg.sh classi19; then echo "FAIL: classi19 ran without the margin utilities"; exit 1; fi
+if TMUX=x ./mmhg.sh classi_testo; then echo "FAIL: classi_testo ran without the margin utilities"; exit 1; fi
 st "margine (before pilota: must refuse, the pilot has no outcome yet)"
 if ./mmhg.sh margine; then echo "FAIL: margine started before the pilot"; exit 1; fi
 st pilota;   ./mmhg.sh pilota
@@ -66,6 +69,14 @@ cp "$W/pilot_decision.bak" "$OUT/pilot/decision.json"
 st margine;  ./mmhg.sh margine
 st classi;   ./mmhg.sh classi
 [ -f "$OUT/class_gate.md" ] || { echo "FAIL: no class_gate.md"; exit 1; }
+st classi19; TMUX=x ./mmhg.sh classi19
+[ -f "$OUT/explore_classes19/report19.md" ] || { echo "FAIL: no report19.md"; exit 1; }
+st "classi19 (again: resumes, nothing recomputed)"; TMUX=x ./mmhg.sh classi19 > "$W/classi19_again.txt"
+grep -q "V shift:mixed\] già completo" "$W/classi19_again.txt" || { echo "FAIL: classi19 did not resume"; exit 1; }
+st classi_testo; TMUX=x ./mmhg.sh classi_testo
+[ -f "$OUT/explore_text19/report_text19.md" ] || { echo "FAIL: no report_text19.md"; exit 1; }
+st confronti; ./mmhg.sh confronti
+[ -f "$OUT/explore_novelty.json" ] || { echo "FAIL: no explore_novelty.json"; exit 1; }
 d=$("$REALPY" -c "import json; print(json.load(open('$OUT/e1_clean.json'))['decision'])")
 if [ "$d" != CONTINUE ]; then
   st "completo (must refuse: margin check says $d)"

@@ -26,7 +26,11 @@ if script.endswith("train_base_T.py"):
         print("[fake] base dry-run: nothing to time on CPU")
     else:
         out = Path(cfg["base"]["train_drive_out"]); out.mkdir(parents=True, exist_ok=True)
-        torch.save(fake_build_model("", "", "")[0].state_dict(), out / "model_final.pth")
+        m = fake_build_model("", "", "")[0]
+        with torch.no_grad():   # the official base fine-tunes part of the text encoder: a small, fixed change
+            w = m.sem_seg_head.predictor.clip_model.text.in_proj_weight
+            w.add_(0.05 * torch.linspace(-1, 1, w.numel()).reshape(w.shape))
+        torch.save(m.state_dict(), out / "model_final.pth")
         print(f"[fake] base saved to {out / 'model_final.pth'}")
     sys.exit(0)
 if script.endswith("run.py"):
