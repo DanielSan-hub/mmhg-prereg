@@ -1,0 +1,9083 @@
+{
+"_nota": "Nomi di classe usati dall'indizio 8 (evidenza debole) del controllo visibilita. Solo dati: la pulizia, i doppioni e i sinonimi del vocabolario si tolgono nel codice (mmhg/visibility.py, bank_names).",
+"fonti": {
+"ade847": {
+"url": "https://raw.githubusercontent.com/KU-CVLAB/CAT-Seg/main/datasets/ade847.json",
+"sha256_16": "eefd744c873fafa4",
+"scaricato": "2026-12-10",
+"n": 847
+},
+"lvis": {
+"url": "https://raw.githubusercontent.com/facebookresearch/detectron2/main/detectron2/data/datasets/lvis_v1_categories.py",
+"sha256_16": "2fd8d25a76e46571",
+"scaricato": "2026-12-10",
+"n": 1203,
+"nota": "LVIS v1, 1203 categorie con sinonimi, in ordine di id"
+},
+"objects365": {
+"url": "https://raw.githubusercontent.com/open-mmlab/mmdetection/main/mmdet/datasets/objects365.py",
+"sha256_16": "5566586de7bc3af6",
+"scaricato": "2026-12-10",
+"n": 365,
+"nota": "Objects365 v2 (Objects365V2Dataset)"
+}
+},
+"ade847": [
+"wall",
+"building, edifice",
+"sky",
+"tree",
+"road, route",
+"floor, flooring",
+"ceiling",
+"bed",
+"sidewalk, pavement",
+"earth, ground",
+"cabinet",
+"person, individual, someone, somebody, mortal, soul",
+"grass",
+"windowpane, window",
+"car, auto, automobile, machine, motorcar",
+"mountain, mount",
+"plant, flora, plant life",
+"table",
+"chair",
+"curtain, drape, drapery, mantle, pall",
+"door",
+"sofa, couch, lounge",
+"sea",
+"painting, picture",
+"water",
+"mirror",
+"house",
+"rug, carpet, carpeting",
+"shelf",
+"armchair",
+"fence, fencing",
+"field",
+"lamp",
+"rock, stone",
+"seat",
+"river",
+"desk",
+"bathtub, bathing tub, bath, tub",
+"railing, rail",
+"signboard, sign",
+"cushion",
+"path",
+"work surface",
+"stairs, steps",
+"column, pillar",
+"sink",
+"wardrobe, closet, press",
+"snow",
+"refrigerator, icebox",
+"base, pedestal, stand",
+"bridge, span",
+"blind, screen",
+"runway",
+"cliff, drop, drop-off",
+"sand",
+"fireplace, hearth, open fireplace",
+"pillow",
+"screen door, screen",
+"toilet, can, commode, crapper, pot, potty, stool, throne",
+"skyscraper",
+"grandstand, covered stand",
+"box",
+"pool table, billiard table, snooker table",
+"palm, palm tree",
+"double door",
+"coffee table, cocktail table",
+"counter",
+"countertop",
+"chest of drawers, chest, bureau, dresser",
+"kitchen island",
+"boat",
+"waterfall, falls",
+"stove, kitchen stove, range, kitchen range, cooking stove",
+"flower",
+"bookcase",
+"controls",
+"book",
+"stairway, staircase",
+"streetlight, street lamp",
+"computer, computing machine, computing device, data processor, electronic computer, information processing system",
+"bus, autobus, coach, charabanc, double-decker, jitney, motorbus, motorcoach, omnibus, passenger vehicle",
+"swivel chair",
+"light, light source",
+"bench",
+"case, display case, showcase, vitrine",
+"towel",
+"fountain",
+"embankment",
+"television receiver, television, television set, tv, tv set, idiot box, boob tube, telly, goggle box",
+"van",
+"hill",
+"awning, sunshade, sunblind",
+"poster, posting, placard, notice, bill, card",
+"truck, motortruck",
+"airplane, aeroplane, plane",
+"pole",
+"tower",
+"court",
+"ball",
+"aircraft carrier, carrier, flattop, attack aircraft carrier",
+"buffet, counter, sideboard",
+"hovel, hut, hutch, shack, shanty",
+"apparel, wearing apparel, dress, clothes",
+"minibike, motorbike",
+"animal, animate being, beast, brute, creature, fauna",
+"chandelier, pendant, pendent",
+"step, stair",
+"booth, cubicle, stall, kiosk",
+"bicycle, bike, wheel, cycle",
+"doorframe, doorcase",
+"sconce",
+"pond",
+"trade name, brand name, brand, marque",
+"bannister, banister, balustrade, balusters, handrail",
+"bag",
+"traffic light, traffic signal, stoplight",
+"gazebo",
+"escalator, moving staircase, moving stairway",
+"land, ground, soil",
+"board, plank",
+"arcade machine",
+"eiderdown, duvet, continental quilt",
+"bar",
+"stall, stand, sales booth",
+"playground",
+"ship",
+"ottoman, pouf, pouffe, puff, hassock",
+"ashcan, trash can, garbage can, wastebin, ash bin, ash-bin, ashbin, dustbin, trash barrel, trash bin",
+"bottle",
+"cradle",
+"pot, flowerpot",
+"conveyer belt, conveyor belt, conveyer, conveyor, transporter",
+"train, railroad train",
+"stool",
+"lake",
+"tank, storage tank",
+"ice, water ice",
+"basket, handbasket",
+"manhole",
+"tent, collapsible shelter",
+"canopy",
+"microwave, microwave oven",
+"barrel, cask",
+"dirt track",
+"beam",
+"dishwasher, dish washer, dishwashing machine",
+"plate",
+"screen, crt screen",
+"ruins",
+"washer, automatic washer, washing machine",
+"blanket, cover",
+"plaything, toy",
+"food, solid food",
+"screen, silver screen, projection screen",
+"oven",
+"stage",
+"beacon, lighthouse, beacon light, pharos",
+"umbrella",
+"sculpture",
+"aqueduct",
+"container",
+"scaffolding, staging",
+"hood, exhaust hood",
+"curb, curbing, kerb",
+"roller coaster",
+"horse, equus caballus",
+"catwalk",
+"glass, drinking glass",
+"vase",
+"central reservation",
+"carousel",
+"radiator",
+"closet",
+"machine",
+"pier, wharf, wharfage, dock",
+"fan",
+"inflatable bounce game",
+"pitch",
+"paper",
+"arcade, colonnade",
+"hot tub",
+"helicopter",
+"tray",
+"partition, divider",
+"vineyard",
+"bowl",
+"bullring",
+"flag",
+"pot",
+"footbridge, overcrossing, pedestrian bridge",
+"shower",
+"bag, traveling bag, travelling bag, grip, suitcase",
+"bulletin board, notice board",
+"confessional booth",
+"trunk, tree trunk, bole",
+"forest",
+"elevator door",
+"laptop, laptop computer",
+"instrument panel",
+"bucket, pail",
+"tapestry, tapis",
+"platform",
+"jacket",
+"gate",
+"monitor, monitoring device",
+"telephone booth, phone booth, call box, telephone box, telephone kiosk",
+"spotlight, spot",
+"ring",
+"control panel",
+"blackboard, chalkboard",
+"air conditioner, air conditioning",
+"chest",
+"clock",
+"sand dune",
+"pipe, pipage, piping",
+"vault",
+"table football",
+"cannon",
+"swimming pool, swimming bath, natatorium",
+"fluorescent, fluorescent fixture",
+"statue",
+"loudspeaker, speaker, speaker unit, loudspeaker system, speaker system",
+"exhibitor",
+"ladder",
+"carport",
+"dam",
+"pulpit",
+"skylight, fanlight",
+"water tower",
+"grill, grille, grillwork",
+"display board",
+"pane, pane of glass, window glass",
+"rubbish, trash, scrap",
+"ice rink",
+"fruit",
+"patio",
+"vending machine",
+"telephone, phone, telephone set",
+"net",
+"backpack, back pack, knapsack, packsack, rucksack, haversack",
+"jar",
+"track",
+"magazine",
+"shutter",
+"roof",
+"banner, streamer",
+"landfill",
+"post",
+"altarpiece, reredos",
+"hat, chapeau, lid",
+"arch, archway",
+"table game",
+"bag, handbag, pocketbook, purse",
+"document, written document, papers",
+"dome",
+"pier",
+"shanties",
+"forecourt",
+"crane",
+"dog, domestic dog, canis familiaris",
+"piano, pianoforte, forte-piano",
+"drawing",
+"cabin",
+"ad, advertisement, advertizement, advertising, advertizing, advert",
+"amphitheater, amphitheatre, coliseum",
+"monument",
+"henhouse",
+"cockpit",
+"heater, warmer",
+"windmill, aerogenerator, wind generator",
+"pool",
+"elevator, lift",
+"decoration, ornament, ornamentation",
+"labyrinth",
+"text, textual matter",
+"printer",
+"mezzanine, first balcony",
+"mattress",
+"straw",
+"stalls",
+"patio, terrace",
+"billboard, hoarding",
+"bus stop",
+"trouser, pant",
+"console table, console",
+"rack",
+"notebook",
+"shrine",
+"pantry",
+"cart",
+"steam shovel",
+"porch",
+"postbox, mailbox, letter box",
+"figurine, statuette",
+"recycling bin",
+"folding screen",
+"telescope",
+"deck chair, beach chair",
+"kennel",
+"coffee maker",
+"altar, communion table, lord's table",
+"fish",
+"easel",
+"artificial golf green",
+"iceberg",
+"candlestick, candle holder",
+"shower stall, shower bath",
+"television stand",
+"wall socket, wall plug, electric outlet, electrical outlet, outlet, electric receptacle",
+"skeleton",
+"grand piano, grand",
+"candy, confect",
+"grille door",
+"pedestal, plinth, footstall",
+"jersey, t-shirt, tee shirt",
+"shoe",
+"gravestone, headstone, tombstone",
+"shanty",
+"structure",
+"rocking chair, rocker",
+"bird",
+"place mat",
+"tomb",
+"big top",
+"gas pump, gasoline pump, petrol pump, island dispenser",
+"lockers",
+"cage",
+"finger",
+"bleachers",
+"ferris wheel",
+"hairdresser chair",
+"mat",
+"stands",
+"aquarium, fish tank, marine museum",
+"streetcar, tram, tramcar, trolley, trolley car",
+"napkin, table napkin, serviette",
+"dummy",
+"booklet, brochure, folder, leaflet, pamphlet",
+"sand trap",
+"shop, store",
+"table cloth",
+"service station",
+"coffin",
+"drawer",
+"cages",
+"slot machine, coin machine",
+"balcony",
+"volleyball court",
+"table tennis",
+"control table",
+"shirt",
+"merchandise, ware, product",
+"railway",
+"parterre",
+"chimney",
+"can, tin, tin can",
+"tanks",
+"fabric, cloth, material, textile",
+"alga, algae",
+"system",
+"map",
+"greenhouse",
+"mug",
+"barbecue",
+"trailer",
+"toilet tissue, toilet paper, bathroom tissue",
+"organ",
+"dishrag, dishcloth",
+"island",
+"keyboard",
+"trench",
+"basket, basketball hoop, hoop",
+"steering wheel, wheel",
+"pitcher, ewer",
+"goal",
+"bread, breadstuff, staff of life",
+"beds",
+"wood",
+"file cabinet",
+"newspaper, paper",
+"motorboat",
+"rope",
+"guitar",
+"rubble",
+"scarf",
+"barrels",
+"cap",
+"leaves",
+"control tower",
+"dashboard",
+"bandstand",
+"lectern",
+"switch, electric switch, electrical switch",
+"baseboard, mopboard, skirting board",
+"shower room",
+"smoke",
+"faucet, spigot",
+"bulldozer",
+"saucepan",
+"shops",
+"meter",
+"crevasse",
+"gear",
+"candelabrum, candelabra",
+"sofa bed",
+"tunnel",
+"pallet",
+"wire, conducting wire",
+"kettle, boiler",
+"bidet",
+"baby buggy, baby carriage, carriage, perambulator, pram, stroller, go-cart, pushchair, pusher",
+"music stand",
+"pipe, tube",
+"cup",
+"parking meter",
+"ice hockey rink",
+"shelter",
+"weeds",
+"temple",
+"patty, cake",
+"ski slope",
+"panel",
+"wallet",
+"wheel",
+"towel rack, towel horse",
+"roundabout",
+"canister, cannister, tin",
+"rod",
+"soap dispenser",
+"bell",
+"canvas",
+"box office, ticket office, ticket booth",
+"teacup",
+"trellis",
+"workbench",
+"valley, vale",
+"toaster",
+"knife",
+"podium",
+"ramp",
+"tumble dryer",
+"fireplug, fire hydrant, plug",
+"gym shoe, sneaker, tennis shoe",
+"lab bench",
+"equipment",
+"rocky formation",
+"plastic",
+"calendar",
+"caravan",
+"check-in-desk",
+"ticket counter",
+"brush",
+"mill",
+"covered bridge",
+"bowling alley",
+"hanger",
+"excavator",
+"trestle",
+"revolving door",
+"blast furnace",
+"scale, weighing machine",
+"projector",
+"soap",
+"locker",
+"tractor",
+"stretcher",
+"frame",
+"grating",
+"alembic",
+"candle, taper, wax light",
+"barrier",
+"cardboard",
+"cave",
+"puddle",
+"tarp",
+"price tag",
+"watchtower",
+"meters",
+"light bulb, lightbulb, bulb, incandescent lamp, electric light, electric-light bulb",
+"tracks",
+"hair dryer",
+"skirt",
+"viaduct",
+"paper towel",
+"coat",
+"sheet",
+"fire extinguisher, extinguisher, asphyxiator",
+"water wheel",
+"pottery, clayware",
+"magazine rack",
+"teapot",
+"microphone, mike",
+"support",
+"forklift",
+"canyon",
+"cash register, register",
+"leaf, leafage, foliage",
+"remote control, remote",
+"soap dish",
+"windshield, windscreen",
+"cat",
+"cue, cue stick, pool cue, pool stick",
+"vent, venthole, vent-hole, blowhole",
+"videos",
+"shovel",
+"eaves",
+"antenna, aerial, transmitting aerial",
+"shipyard",
+"hen, biddy",
+"traffic cone",
+"washing machines",
+"truck crane",
+"cds",
+"niche",
+"scoreboard",
+"briefcase",
+"boot",
+"sweater, jumper",
+"hay",
+"pack",
+"bottle rack",
+"glacier",
+"pergola",
+"building materials",
+"television camera",
+"first floor",
+"rifle",
+"tennis table",
+"stadium",
+"safety belt",
+"cover",
+"dish rack",
+"synthesizer",
+"pumpkin",
+"gutter",
+"fruit stand",
+"ice floe, floe",
+"handle, grip, handgrip, hold",
+"wheelchair",
+"mousepad, mouse mat",
+"diploma",
+"fairground ride",
+"radio",
+"hotplate",
+"junk",
+"wheelbarrow",
+"stream",
+"toll plaza",
+"punching bag",
+"trough",
+"throne",
+"chair desk",
+"weighbridge",
+"extractor fan",
+"hanging clothes",
+"dish, dish aerial, dish antenna, saucer",
+"alarm clock, alarm",
+"ski lift",
+"chain",
+"garage",
+"mechanical shovel",
+"wine rack",
+"tramway",
+"treadmill",
+"menu",
+"block",
+"well",
+"witness stand",
+"branch",
+"duck",
+"casserole",
+"frying pan",
+"desk organizer",
+"mast",
+"spectacles, specs, eyeglasses, glasses",
+"service elevator",
+"dollhouse",
+"hammock",
+"clothes hanging",
+"photocopier",
+"notepad",
+"golf cart",
+"footpath",
+"cross",
+"baptismal font",
+"boiler",
+"skip",
+"rotisserie",
+"tables",
+"water mill",
+"helmet",
+"cover curtain",
+"brick",
+"table runner",
+"ashtray",
+"street box",
+"stick",
+"hangers",
+"cells",
+"urinal",
+"centerpiece",
+"portable fridge",
+"dvds",
+"golf club",
+"skirting board",
+"water cooler",
+"clipboard",
+"camera, photographic camera",
+"pigeonhole",
+"chips",
+"food processor",
+"post box",
+"lid",
+"drum",
+"blender",
+"cave entrance",
+"dental chair",
+"obelisk",
+"canoe",
+"mobile",
+"monitors",
+"pool ball",
+"cue rack",
+"baggage carts",
+"shore",
+"fork",
+"paper filer",
+"bicycle rack",
+"coat rack",
+"garland",
+"sports bag",
+"fish tank",
+"towel dispenser",
+"carriage",
+"brochure",
+"plaque",
+"stringer",
+"iron",
+"spoon",
+"flag pole",
+"toilet brush",
+"book stand",
+"water faucet, water tap, tap, hydrant",
+"ticket office",
+"broom",
+"dvd",
+"ice bucket",
+"carapace, shell, cuticle, shield",
+"tureen",
+"folders",
+"chess",
+"root",
+"sewing machine",
+"model",
+"pen",
+"violin",
+"sweatshirt",
+"recycling materials",
+"mitten",
+"chopping board, cutting board",
+"mask",
+"log",
+"mouse, computer mouse",
+"grill",
+"hole",
+"target",
+"trash bag",
+"chalk",
+"sticks",
+"balloon",
+"score",
+"hair spray",
+"roll",
+"runner",
+"engine",
+"inflatable glove",
+"games",
+"pallets",
+"baskets",
+"coop",
+"dvd player",
+"rocking horse",
+"buckets",
+"bread rolls",
+"shawl",
+"watering can",
+"spotlights",
+"post-it",
+"bowls",
+"security camera",
+"runner cloth",
+"lock",
+"alarm, warning device, alarm system",
+"side",
+"roulette",
+"bone",
+"cutlery",
+"pool balls",
+"wheels",
+"spice rack",
+"plant pots",
+"towel ring",
+"bread box",
+"video",
+"funfair",
+"breads",
+"tripod",
+"ironing board",
+"skimmer",
+"hollow",
+"scratching post",
+"tricycle",
+"file box",
+"mountain pass",
+"tombstones",
+"cooker",
+"card game, cards",
+"golf bag",
+"towel paper",
+"chaise lounge",
+"sun",
+"toilet paper holder",
+"rake",
+"key",
+"umbrella stand",
+"dartboard",
+"transformer",
+"fireplace utensils",
+"sweatshirts",
+"cellular telephone, cellular phone, cellphone, cell, mobile phone",
+"tallboy",
+"stapler",
+"sauna",
+"test tube",
+"palette",
+"shopping carts",
+"tools",
+"push button, push, button",
+"star",
+"roof rack",
+"barbed wire",
+"spray",
+"ear",
+"sponge",
+"racket",
+"tins",
+"eyeglasses",
+"file",
+"scarfs",
+"sugar bowl",
+"flip flop",
+"headstones",
+"laptop bag",
+"leash",
+"climbing frame",
+"suit hanger",
+"floor spotlight",
+"plate rack",
+"sewer",
+"hard drive",
+"sprinkler",
+"tools box",
+"necklace",
+"bulbs",
+"steel industry",
+"club",
+"jack",
+"door bars",
+"control panel, instrument panel, control board, board, panel",
+"hairbrush",
+"napkin holder",
+"office",
+"smoke detector",
+"utensils",
+"apron",
+"scissors",
+"terminal",
+"grinder",
+"entry phone",
+"newspaper stand",
+"pepper shaker",
+"onions",
+"central processing unit, cpu, c p u , central processor, processor, mainframe",
+"tape",
+"bat",
+"coaster",
+"calculator",
+"potatoes",
+"luggage rack",
+"salt",
+"street number",
+"viewpoint",
+"sword",
+"cd",
+"rowing machine",
+"plug",
+"andiron, firedog, dog, dog-iron",
+"pepper",
+"tongs",
+"bonfire",
+"dog dish",
+"belt",
+"dumbbells",
+"videocassette recorder, vcr",
+"hook",
+"envelopes",
+"shower faucet",
+"watch",
+"padlock",
+"swimming pool ladder",
+"spanners",
+"gravy boat",
+"notice board",
+"trash bags",
+"fire alarm",
+"ladle",
+"stethoscope",
+"rocket",
+"funnel",
+"bowling pins",
+"valve",
+"thermometer",
+"cups",
+"spice jar",
+"night light",
+"soaps",
+"games table",
+"slotted spoon",
+"reel",
+"scourer",
+"sleeping robe",
+"desk mat",
+"dumbbell",
+"hammer",
+"tie",
+"typewriter",
+"shaker",
+"cheese dish",
+"sea star",
+"racquet",
+"butane gas cylinder",
+"paper weight",
+"shaving brush",
+"sunglasses",
+"gear shift",
+"towel rail",
+"adding machine, totalizer, totaliser"
+],
+"lvis": [
+{
+"name": "aerosol_can",
+"synonyms": [
+"aerosol_can",
+"spray_can"
+]
+},
+{
+"name": "air_conditioner",
+"synonyms": [
+"air_conditioner"
+]
+},
+{
+"name": "airplane",
+"synonyms": [
+"airplane",
+"aeroplane"
+]
+},
+{
+"name": "alarm_clock",
+"synonyms": [
+"alarm_clock"
+]
+},
+{
+"name": "alcohol",
+"synonyms": [
+"alcohol",
+"alcoholic_beverage"
+]
+},
+{
+"name": "alligator",
+"synonyms": [
+"alligator",
+"gator"
+]
+},
+{
+"name": "almond",
+"synonyms": [
+"almond"
+]
+},
+{
+"name": "ambulance",
+"synonyms": [
+"ambulance"
+]
+},
+{
+"name": "amplifier",
+"synonyms": [
+"amplifier"
+]
+},
+{
+"name": "anklet",
+"synonyms": [
+"anklet",
+"ankle_bracelet"
+]
+},
+{
+"name": "antenna",
+"synonyms": [
+"antenna",
+"aerial",
+"transmitting_aerial"
+]
+},
+{
+"name": "apple",
+"synonyms": [
+"apple"
+]
+},
+{
+"name": "applesauce",
+"synonyms": [
+"applesauce"
+]
+},
+{
+"name": "apricot",
+"synonyms": [
+"apricot"
+]
+},
+{
+"name": "apron",
+"synonyms": [
+"apron"
+]
+},
+{
+"name": "aquarium",
+"synonyms": [
+"aquarium",
+"fish_tank"
+]
+},
+{
+"name": "arctic_(type_of_shoe)",
+"synonyms": [
+"arctic_(type_of_shoe)",
+"galosh",
+"golosh",
+"rubber_(type_of_shoe)",
+"gumshoe"
+]
+},
+{
+"name": "armband",
+"synonyms": [
+"armband"
+]
+},
+{
+"name": "armchair",
+"synonyms": [
+"armchair"
+]
+},
+{
+"name": "armoire",
+"synonyms": [
+"armoire"
+]
+},
+{
+"name": "armor",
+"synonyms": [
+"armor",
+"armour"
+]
+},
+{
+"name": "artichoke",
+"synonyms": [
+"artichoke"
+]
+},
+{
+"name": "trash_can",
+"synonyms": [
+"trash_can",
+"garbage_can",
+"wastebin",
+"dustbin",
+"trash_barrel",
+"trash_bin"
+]
+},
+{
+"name": "ashtray",
+"synonyms": [
+"ashtray"
+]
+},
+{
+"name": "asparagus",
+"synonyms": [
+"asparagus"
+]
+},
+{
+"name": "atomizer",
+"synonyms": [
+"atomizer",
+"atomiser",
+"spray",
+"sprayer",
+"nebulizer",
+"nebuliser"
+]
+},
+{
+"name": "avocado",
+"synonyms": [
+"avocado"
+]
+},
+{
+"name": "award",
+"synonyms": [
+"award",
+"accolade"
+]
+},
+{
+"name": "awning",
+"synonyms": [
+"awning"
+]
+},
+{
+"name": "ax",
+"synonyms": [
+"ax",
+"axe"
+]
+},
+{
+"name": "baboon",
+"synonyms": [
+"baboon"
+]
+},
+{
+"name": "baby_buggy",
+"synonyms": [
+"baby_buggy",
+"baby_carriage",
+"perambulator",
+"pram",
+"stroller"
+]
+},
+{
+"name": "basketball_backboard",
+"synonyms": [
+"basketball_backboard"
+]
+},
+{
+"name": "backpack",
+"synonyms": [
+"backpack",
+"knapsack",
+"packsack",
+"rucksack",
+"haversack"
+]
+},
+{
+"name": "handbag",
+"synonyms": [
+"handbag",
+"purse",
+"pocketbook"
+]
+},
+{
+"name": "suitcase",
+"synonyms": [
+"suitcase",
+"baggage",
+"luggage"
+]
+},
+{
+"name": "bagel",
+"synonyms": [
+"bagel",
+"beigel"
+]
+},
+{
+"name": "bagpipe",
+"synonyms": [
+"bagpipe"
+]
+},
+{
+"name": "baguet",
+"synonyms": [
+"baguet",
+"baguette"
+]
+},
+{
+"name": "bait",
+"synonyms": [
+"bait",
+"lure"
+]
+},
+{
+"name": "ball",
+"synonyms": [
+"ball"
+]
+},
+{
+"name": "ballet_skirt",
+"synonyms": [
+"ballet_skirt",
+"tutu"
+]
+},
+{
+"name": "balloon",
+"synonyms": [
+"balloon"
+]
+},
+{
+"name": "bamboo",
+"synonyms": [
+"bamboo"
+]
+},
+{
+"name": "banana",
+"synonyms": [
+"banana"
+]
+},
+{
+"name": "Band_Aid",
+"synonyms": [
+"Band_Aid"
+]
+},
+{
+"name": "bandage",
+"synonyms": [
+"bandage"
+]
+},
+{
+"name": "bandanna",
+"synonyms": [
+"bandanna",
+"bandana"
+]
+},
+{
+"name": "banjo",
+"synonyms": [
+"banjo"
+]
+},
+{
+"name": "banner",
+"synonyms": [
+"banner",
+"streamer"
+]
+},
+{
+"name": "barbell",
+"synonyms": [
+"barbell"
+]
+},
+{
+"name": "barge",
+"synonyms": [
+"barge"
+]
+},
+{
+"name": "barrel",
+"synonyms": [
+"barrel",
+"cask"
+]
+},
+{
+"name": "barrette",
+"synonyms": [
+"barrette"
+]
+},
+{
+"name": "barrow",
+"synonyms": [
+"barrow",
+"garden_cart",
+"lawn_cart",
+"wheelbarrow"
+]
+},
+{
+"name": "baseball_base",
+"synonyms": [
+"baseball_base"
+]
+},
+{
+"name": "baseball",
+"synonyms": [
+"baseball"
+]
+},
+{
+"name": "baseball_bat",
+"synonyms": [
+"baseball_bat"
+]
+},
+{
+"name": "baseball_cap",
+"synonyms": [
+"baseball_cap",
+"jockey_cap",
+"golf_cap"
+]
+},
+{
+"name": "baseball_glove",
+"synonyms": [
+"baseball_glove",
+"baseball_mitt"
+]
+},
+{
+"name": "basket",
+"synonyms": [
+"basket",
+"handbasket"
+]
+},
+{
+"name": "basketball",
+"synonyms": [
+"basketball"
+]
+},
+{
+"name": "bass_horn",
+"synonyms": [
+"bass_horn",
+"sousaphone",
+"tuba"
+]
+},
+{
+"name": "bat_(animal)",
+"synonyms": [
+"bat_(animal)"
+]
+},
+{
+"name": "bath_mat",
+"synonyms": [
+"bath_mat"
+]
+},
+{
+"name": "bath_towel",
+"synonyms": [
+"bath_towel"
+]
+},
+{
+"name": "bathrobe",
+"synonyms": [
+"bathrobe"
+]
+},
+{
+"name": "bathtub",
+"synonyms": [
+"bathtub",
+"bathing_tub"
+]
+},
+{
+"name": "batter_(food)",
+"synonyms": [
+"batter_(food)"
+]
+},
+{
+"name": "battery",
+"synonyms": [
+"battery"
+]
+},
+{
+"name": "beachball",
+"synonyms": [
+"beachball"
+]
+},
+{
+"name": "bead",
+"synonyms": [
+"bead"
+]
+},
+{
+"name": "bean_curd",
+"synonyms": [
+"bean_curd",
+"tofu"
+]
+},
+{
+"name": "beanbag",
+"synonyms": [
+"beanbag"
+]
+},
+{
+"name": "beanie",
+"synonyms": [
+"beanie",
+"beany"
+]
+},
+{
+"name": "bear",
+"synonyms": [
+"bear"
+]
+},
+{
+"name": "bed",
+"synonyms": [
+"bed"
+]
+},
+{
+"name": "bedpan",
+"synonyms": [
+"bedpan"
+]
+},
+{
+"name": "bedspread",
+"synonyms": [
+"bedspread",
+"bedcover",
+"bed_covering",
+"counterpane",
+"spread"
+]
+},
+{
+"name": "cow",
+"synonyms": [
+"cow"
+]
+},
+{
+"name": "beef_(food)",
+"synonyms": [
+"beef_(food)",
+"boeuf_(food)"
+]
+},
+{
+"name": "beeper",
+"synonyms": [
+"beeper",
+"pager"
+]
+},
+{
+"name": "beer_bottle",
+"synonyms": [
+"beer_bottle"
+]
+},
+{
+"name": "beer_can",
+"synonyms": [
+"beer_can"
+]
+},
+{
+"name": "beetle",
+"synonyms": [
+"beetle"
+]
+},
+{
+"name": "bell",
+"synonyms": [
+"bell"
+]
+},
+{
+"name": "bell_pepper",
+"synonyms": [
+"bell_pepper",
+"capsicum"
+]
+},
+{
+"name": "belt",
+"synonyms": [
+"belt"
+]
+},
+{
+"name": "belt_buckle",
+"synonyms": [
+"belt_buckle"
+]
+},
+{
+"name": "bench",
+"synonyms": [
+"bench"
+]
+},
+{
+"name": "beret",
+"synonyms": [
+"beret"
+]
+},
+{
+"name": "bib",
+"synonyms": [
+"bib"
+]
+},
+{
+"name": "Bible",
+"synonyms": [
+"Bible"
+]
+},
+{
+"name": "bicycle",
+"synonyms": [
+"bicycle",
+"bike_(bicycle)"
+]
+},
+{
+"name": "visor",
+"synonyms": [
+"visor",
+"vizor"
+]
+},
+{
+"name": "billboard",
+"synonyms": [
+"billboard"
+]
+},
+{
+"name": "binder",
+"synonyms": [
+"binder",
+"ring-binder"
+]
+},
+{
+"name": "binoculars",
+"synonyms": [
+"binoculars",
+"field_glasses",
+"opera_glasses"
+]
+},
+{
+"name": "bird",
+"synonyms": [
+"bird"
+]
+},
+{
+"name": "birdfeeder",
+"synonyms": [
+"birdfeeder"
+]
+},
+{
+"name": "birdbath",
+"synonyms": [
+"birdbath"
+]
+},
+{
+"name": "birdcage",
+"synonyms": [
+"birdcage"
+]
+},
+{
+"name": "birdhouse",
+"synonyms": [
+"birdhouse"
+]
+},
+{
+"name": "birthday_cake",
+"synonyms": [
+"birthday_cake"
+]
+},
+{
+"name": "birthday_card",
+"synonyms": [
+"birthday_card"
+]
+},
+{
+"name": "pirate_flag",
+"synonyms": [
+"pirate_flag"
+]
+},
+{
+"name": "black_sheep",
+"synonyms": [
+"black_sheep"
+]
+},
+{
+"name": "blackberry",
+"synonyms": [
+"blackberry"
+]
+},
+{
+"name": "blackboard",
+"synonyms": [
+"blackboard",
+"chalkboard"
+]
+},
+{
+"name": "blanket",
+"synonyms": [
+"blanket"
+]
+},
+{
+"name": "blazer",
+"synonyms": [
+"blazer",
+"sport_jacket",
+"sport_coat",
+"sports_jacket",
+"sports_coat"
+]
+},
+{
+"name": "blender",
+"synonyms": [
+"blender",
+"liquidizer",
+"liquidiser"
+]
+},
+{
+"name": "blimp",
+"synonyms": [
+"blimp"
+]
+},
+{
+"name": "blinker",
+"synonyms": [
+"blinker",
+"flasher"
+]
+},
+{
+"name": "blouse",
+"synonyms": [
+"blouse"
+]
+},
+{
+"name": "blueberry",
+"synonyms": [
+"blueberry"
+]
+},
+{
+"name": "gameboard",
+"synonyms": [
+"gameboard"
+]
+},
+{
+"name": "boat",
+"synonyms": [
+"boat",
+"ship_(boat)"
+]
+},
+{
+"name": "bob",
+"synonyms": [
+"bob",
+"bobber",
+"bobfloat"
+]
+},
+{
+"name": "bobbin",
+"synonyms": [
+"bobbin",
+"spool",
+"reel"
+]
+},
+{
+"name": "bobby_pin",
+"synonyms": [
+"bobby_pin",
+"hairgrip"
+]
+},
+{
+"name": "boiled_egg",
+"synonyms": [
+"boiled_egg",
+"coddled_egg"
+]
+},
+{
+"name": "bolo_tie",
+"synonyms": [
+"bolo_tie",
+"bolo",
+"bola_tie",
+"bola"
+]
+},
+{
+"name": "deadbolt",
+"synonyms": [
+"deadbolt"
+]
+},
+{
+"name": "bolt",
+"synonyms": [
+"bolt"
+]
+},
+{
+"name": "bonnet",
+"synonyms": [
+"bonnet"
+]
+},
+{
+"name": "book",
+"synonyms": [
+"book"
+]
+},
+{
+"name": "bookcase",
+"synonyms": [
+"bookcase"
+]
+},
+{
+"name": "booklet",
+"synonyms": [
+"booklet",
+"brochure",
+"leaflet",
+"pamphlet"
+]
+},
+{
+"name": "bookmark",
+"synonyms": [
+"bookmark",
+"bookmarker"
+]
+},
+{
+"name": "boom_microphone",
+"synonyms": [
+"boom_microphone",
+"microphone_boom"
+]
+},
+{
+"name": "boot",
+"synonyms": [
+"boot"
+]
+},
+{
+"name": "bottle",
+"synonyms": [
+"bottle"
+]
+},
+{
+"name": "bottle_opener",
+"synonyms": [
+"bottle_opener"
+]
+},
+{
+"name": "bouquet",
+"synonyms": [
+"bouquet"
+]
+},
+{
+"name": "bow_(weapon)",
+"synonyms": [
+"bow_(weapon)"
+]
+},
+{
+"name": "bow_(decorative_ribbons)",
+"synonyms": [
+"bow_(decorative_ribbons)"
+]
+},
+{
+"name": "bow-tie",
+"synonyms": [
+"bow-tie",
+"bowtie"
+]
+},
+{
+"name": "bowl",
+"synonyms": [
+"bowl"
+]
+},
+{
+"name": "pipe_bowl",
+"synonyms": [
+"pipe_bowl"
+]
+},
+{
+"name": "bowler_hat",
+"synonyms": [
+"bowler_hat",
+"bowler",
+"derby_hat",
+"derby",
+"plug_hat"
+]
+},
+{
+"name": "bowling_ball",
+"synonyms": [
+"bowling_ball"
+]
+},
+{
+"name": "box",
+"synonyms": [
+"box"
+]
+},
+{
+"name": "boxing_glove",
+"synonyms": [
+"boxing_glove"
+]
+},
+{
+"name": "suspenders",
+"synonyms": [
+"suspenders"
+]
+},
+{
+"name": "bracelet",
+"synonyms": [
+"bracelet",
+"bangle"
+]
+},
+{
+"name": "brass_plaque",
+"synonyms": [
+"brass_plaque"
+]
+},
+{
+"name": "brassiere",
+"synonyms": [
+"brassiere",
+"bra",
+"bandeau"
+]
+},
+{
+"name": "bread-bin",
+"synonyms": [
+"bread-bin",
+"breadbox"
+]
+},
+{
+"name": "bread",
+"synonyms": [
+"bread"
+]
+},
+{
+"name": "breechcloth",
+"synonyms": [
+"breechcloth",
+"breechclout",
+"loincloth"
+]
+},
+{
+"name": "bridal_gown",
+"synonyms": [
+"bridal_gown",
+"wedding_gown",
+"wedding_dress"
+]
+},
+{
+"name": "briefcase",
+"synonyms": [
+"briefcase"
+]
+},
+{
+"name": "broccoli",
+"synonyms": [
+"broccoli"
+]
+},
+{
+"name": "broach",
+"synonyms": [
+"broach"
+]
+},
+{
+"name": "broom",
+"synonyms": [
+"broom"
+]
+},
+{
+"name": "brownie",
+"synonyms": [
+"brownie"
+]
+},
+{
+"name": "brussels_sprouts",
+"synonyms": [
+"brussels_sprouts"
+]
+},
+{
+"name": "bubble_gum",
+"synonyms": [
+"bubble_gum"
+]
+},
+{
+"name": "bucket",
+"synonyms": [
+"bucket",
+"pail"
+]
+},
+{
+"name": "horse_buggy",
+"synonyms": [
+"horse_buggy"
+]
+},
+{
+"name": "bull",
+"synonyms": [
+"horned_cow"
+]
+},
+{
+"name": "bulldog",
+"synonyms": [
+"bulldog"
+]
+},
+{
+"name": "bulldozer",
+"synonyms": [
+"bulldozer",
+"dozer"
+]
+},
+{
+"name": "bullet_train",
+"synonyms": [
+"bullet_train"
+]
+},
+{
+"name": "bulletin_board",
+"synonyms": [
+"bulletin_board",
+"notice_board"
+]
+},
+{
+"name": "bulletproof_vest",
+"synonyms": [
+"bulletproof_vest"
+]
+},
+{
+"name": "bullhorn",
+"synonyms": [
+"bullhorn",
+"megaphone"
+]
+},
+{
+"name": "bun",
+"synonyms": [
+"bun",
+"roll"
+]
+},
+{
+"name": "bunk_bed",
+"synonyms": [
+"bunk_bed"
+]
+},
+{
+"name": "buoy",
+"synonyms": [
+"buoy"
+]
+},
+{
+"name": "burrito",
+"synonyms": [
+"burrito"
+]
+},
+{
+"name": "bus_(vehicle)",
+"synonyms": [
+"bus_(vehicle)",
+"autobus",
+"charabanc",
+"double-decker",
+"motorbus",
+"motorcoach"
+]
+},
+{
+"name": "business_card",
+"synonyms": [
+"business_card"
+]
+},
+{
+"name": "butter",
+"synonyms": [
+"butter"
+]
+},
+{
+"name": "butterfly",
+"synonyms": [
+"butterfly"
+]
+},
+{
+"name": "button",
+"synonyms": [
+"button"
+]
+},
+{
+"name": "cab_(taxi)",
+"synonyms": [
+"cab_(taxi)",
+"taxi",
+"taxicab"
+]
+},
+{
+"name": "cabana",
+"synonyms": [
+"cabana"
+]
+},
+{
+"name": "cabin_car",
+"synonyms": [
+"cabin_car",
+"caboose"
+]
+},
+{
+"name": "cabinet",
+"synonyms": [
+"cabinet"
+]
+},
+{
+"name": "locker",
+"synonyms": [
+"locker",
+"storage_locker"
+]
+},
+{
+"name": "cake",
+"synonyms": [
+"cake"
+]
+},
+{
+"name": "calculator",
+"synonyms": [
+"calculator"
+]
+},
+{
+"name": "calendar",
+"synonyms": [
+"calendar"
+]
+},
+{
+"name": "calf",
+"synonyms": [
+"calf"
+]
+},
+{
+"name": "camcorder",
+"synonyms": [
+"camcorder"
+]
+},
+{
+"name": "camel",
+"synonyms": [
+"camel"
+]
+},
+{
+"name": "camera",
+"synonyms": [
+"camera"
+]
+},
+{
+"name": "camera_lens",
+"synonyms": [
+"camera_lens"
+]
+},
+{
+"name": "camper_(vehicle)",
+"synonyms": [
+"camper_(vehicle)",
+"camping_bus",
+"motor_home"
+]
+},
+{
+"name": "can",
+"synonyms": [
+"can",
+"tin_can"
+]
+},
+{
+"name": "can_opener",
+"synonyms": [
+"can_opener",
+"tin_opener"
+]
+},
+{
+"name": "candle",
+"synonyms": [
+"candle",
+"candlestick"
+]
+},
+{
+"name": "candle_holder",
+"synonyms": [
+"candle_holder"
+]
+},
+{
+"name": "candy_bar",
+"synonyms": [
+"candy_bar"
+]
+},
+{
+"name": "candy_cane",
+"synonyms": [
+"candy_cane"
+]
+},
+{
+"name": "walking_cane",
+"synonyms": [
+"walking_cane"
+]
+},
+{
+"name": "canister",
+"synonyms": [
+"canister",
+"cannister"
+]
+},
+{
+"name": "canoe",
+"synonyms": [
+"canoe"
+]
+},
+{
+"name": "cantaloup",
+"synonyms": [
+"cantaloup",
+"cantaloupe"
+]
+},
+{
+"name": "canteen",
+"synonyms": [
+"canteen"
+]
+},
+{
+"name": "cap_(headwear)",
+"synonyms": [
+"cap_(headwear)"
+]
+},
+{
+"name": "bottle_cap",
+"synonyms": [
+"bottle_cap",
+"cap_(container_lid)"
+]
+},
+{
+"name": "cape",
+"synonyms": [
+"cape"
+]
+},
+{
+"name": "cappuccino",
+"synonyms": [
+"cappuccino",
+"coffee_cappuccino"
+]
+},
+{
+"name": "car_(automobile)",
+"synonyms": [
+"car_(automobile)",
+"auto_(automobile)",
+"automobile"
+]
+},
+{
+"name": "railcar_(part_of_a_train)",
+"synonyms": [
+"railcar_(part_of_a_train)",
+"railway_car_(part_of_a_train)",
+"railroad_car_(part_of_a_train)"
+]
+},
+{
+"name": "elevator_car",
+"synonyms": [
+"elevator_car"
+]
+},
+{
+"name": "car_battery",
+"synonyms": [
+"car_battery",
+"automobile_battery"
+]
+},
+{
+"name": "identity_card",
+"synonyms": [
+"identity_card"
+]
+},
+{
+"name": "card",
+"synonyms": [
+"card"
+]
+},
+{
+"name": "cardigan",
+"synonyms": [
+"cardigan"
+]
+},
+{
+"name": "cargo_ship",
+"synonyms": [
+"cargo_ship",
+"cargo_vessel"
+]
+},
+{
+"name": "carnation",
+"synonyms": [
+"carnation"
+]
+},
+{
+"name": "horse_carriage",
+"synonyms": [
+"horse_carriage"
+]
+},
+{
+"name": "carrot",
+"synonyms": [
+"carrot"
+]
+},
+{
+"name": "tote_bag",
+"synonyms": [
+"tote_bag"
+]
+},
+{
+"name": "cart",
+"synonyms": [
+"cart"
+]
+},
+{
+"name": "carton",
+"synonyms": [
+"carton"
+]
+},
+{
+"name": "cash_register",
+"synonyms": [
+"cash_register",
+"register_(for_cash_transactions)"
+]
+},
+{
+"name": "casserole",
+"synonyms": [
+"casserole"
+]
+},
+{
+"name": "cassette",
+"synonyms": [
+"cassette"
+]
+},
+{
+"name": "cast",
+"synonyms": [
+"cast",
+"plaster_cast",
+"plaster_bandage"
+]
+},
+{
+"name": "cat",
+"synonyms": [
+"cat"
+]
+},
+{
+"name": "cauliflower",
+"synonyms": [
+"cauliflower"
+]
+},
+{
+"name": "cayenne_(spice)",
+"synonyms": [
+"cayenne_(spice)",
+"cayenne_pepper_(spice)",
+"red_pepper_(spice)"
+]
+},
+{
+"name": "CD_player",
+"synonyms": [
+"CD_player"
+]
+},
+{
+"name": "celery",
+"synonyms": [
+"celery"
+]
+},
+{
+"name": "cellular_telephone",
+"synonyms": [
+"cellular_telephone",
+"cellular_phone",
+"cellphone",
+"mobile_phone",
+"smart_phone"
+]
+},
+{
+"name": "chain_mail",
+"synonyms": [
+"chain_mail",
+"ring_mail",
+"chain_armor",
+"chain_armour",
+"ring_armor",
+"ring_armour"
+]
+},
+{
+"name": "chair",
+"synonyms": [
+"chair"
+]
+},
+{
+"name": "chaise_longue",
+"synonyms": [
+"chaise_longue",
+"chaise",
+"daybed"
+]
+},
+{
+"name": "chalice",
+"synonyms": [
+"chalice"
+]
+},
+{
+"name": "chandelier",
+"synonyms": [
+"chandelier"
+]
+},
+{
+"name": "chap",
+"synonyms": [
+"chap"
+]
+},
+{
+"name": "checkbook",
+"synonyms": [
+"checkbook",
+"chequebook"
+]
+},
+{
+"name": "checkerboard",
+"synonyms": [
+"checkerboard"
+]
+},
+{
+"name": "cherry",
+"synonyms": [
+"cherry"
+]
+},
+{
+"name": "chessboard",
+"synonyms": [
+"chessboard"
+]
+},
+{
+"name": "chicken_(animal)",
+"synonyms": [
+"chicken_(animal)"
+]
+},
+{
+"name": "chickpea",
+"synonyms": [
+"chickpea",
+"garbanzo"
+]
+},
+{
+"name": "chili_(vegetable)",
+"synonyms": [
+"chili_(vegetable)",
+"chili_pepper_(vegetable)",
+"chilli_(vegetable)",
+"chilly_(vegetable)",
+"chile_(vegetable)"
+]
+},
+{
+"name": "chime",
+"synonyms": [
+"chime",
+"gong"
+]
+},
+{
+"name": "chinaware",
+"synonyms": [
+"chinaware"
+]
+},
+{
+"name": "crisp_(potato_chip)",
+"synonyms": [
+"crisp_(potato_chip)",
+"potato_chip"
+]
+},
+{
+"name": "poker_chip",
+"synonyms": [
+"poker_chip"
+]
+},
+{
+"name": "chocolate_bar",
+"synonyms": [
+"chocolate_bar"
+]
+},
+{
+"name": "chocolate_cake",
+"synonyms": [
+"chocolate_cake"
+]
+},
+{
+"name": "chocolate_milk",
+"synonyms": [
+"chocolate_milk"
+]
+},
+{
+"name": "chocolate_mousse",
+"synonyms": [
+"chocolate_mousse"
+]
+},
+{
+"name": "choker",
+"synonyms": [
+"choker",
+"collar",
+"neckband"
+]
+},
+{
+"name": "chopping_board",
+"synonyms": [
+"chopping_board",
+"cutting_board",
+"chopping_block"
+]
+},
+{
+"name": "chopstick",
+"synonyms": [
+"chopstick"
+]
+},
+{
+"name": "Christmas_tree",
+"synonyms": [
+"Christmas_tree"
+]
+},
+{
+"name": "slide",
+"synonyms": [
+"slide"
+]
+},
+{
+"name": "cider",
+"synonyms": [
+"cider",
+"cyder"
+]
+},
+{
+"name": "cigar_box",
+"synonyms": [
+"cigar_box"
+]
+},
+{
+"name": "cigarette",
+"synonyms": [
+"cigarette"
+]
+},
+{
+"name": "cigarette_case",
+"synonyms": [
+"cigarette_case",
+"cigarette_pack"
+]
+},
+{
+"name": "cistern",
+"synonyms": [
+"cistern",
+"water_tank"
+]
+},
+{
+"name": "clarinet",
+"synonyms": [
+"clarinet"
+]
+},
+{
+"name": "clasp",
+"synonyms": [
+"clasp"
+]
+},
+{
+"name": "cleansing_agent",
+"synonyms": [
+"cleansing_agent",
+"cleanser",
+"cleaner"
+]
+},
+{
+"name": "cleat_(for_securing_rope)",
+"synonyms": [
+"cleat_(for_securing_rope)"
+]
+},
+{
+"name": "clementine",
+"synonyms": [
+"clementine"
+]
+},
+{
+"name": "clip",
+"synonyms": [
+"clip"
+]
+},
+{
+"name": "clipboard",
+"synonyms": [
+"clipboard"
+]
+},
+{
+"name": "clippers_(for_plants)",
+"synonyms": [
+"clippers_(for_plants)"
+]
+},
+{
+"name": "cloak",
+"synonyms": [
+"cloak"
+]
+},
+{
+"name": "clock",
+"synonyms": [
+"clock",
+"timepiece",
+"timekeeper"
+]
+},
+{
+"name": "clock_tower",
+"synonyms": [
+"clock_tower"
+]
+},
+{
+"name": "clothes_hamper",
+"synonyms": [
+"clothes_hamper",
+"laundry_basket",
+"clothes_basket"
+]
+},
+{
+"name": "clothespin",
+"synonyms": [
+"clothespin",
+"clothes_peg"
+]
+},
+{
+"name": "clutch_bag",
+"synonyms": [
+"clutch_bag"
+]
+},
+{
+"name": "coaster",
+"synonyms": [
+"coaster"
+]
+},
+{
+"name": "coat",
+"synonyms": [
+"coat"
+]
+},
+{
+"name": "coat_hanger",
+"synonyms": [
+"coat_hanger",
+"clothes_hanger",
+"dress_hanger"
+]
+},
+{
+"name": "coatrack",
+"synonyms": [
+"coatrack",
+"hatrack"
+]
+},
+{
+"name": "cock",
+"synonyms": [
+"cock",
+"rooster"
+]
+},
+{
+"name": "cockroach",
+"synonyms": [
+"cockroach"
+]
+},
+{
+"name": "cocoa_(beverage)",
+"synonyms": [
+"cocoa_(beverage)",
+"hot_chocolate_(beverage)",
+"drinking_chocolate"
+]
+},
+{
+"name": "coconut",
+"synonyms": [
+"coconut",
+"cocoanut"
+]
+},
+{
+"name": "coffee_maker",
+"synonyms": [
+"coffee_maker",
+"coffee_machine"
+]
+},
+{
+"name": "coffee_table",
+"synonyms": [
+"coffee_table",
+"cocktail_table"
+]
+},
+{
+"name": "coffeepot",
+"synonyms": [
+"coffeepot"
+]
+},
+{
+"name": "coil",
+"synonyms": [
+"coil"
+]
+},
+{
+"name": "coin",
+"synonyms": [
+"coin"
+]
+},
+{
+"name": "colander",
+"synonyms": [
+"colander",
+"cullender"
+]
+},
+{
+"name": "coleslaw",
+"synonyms": [
+"coleslaw",
+"slaw"
+]
+},
+{
+"name": "coloring_material",
+"synonyms": [
+"coloring_material",
+"colouring_material"
+]
+},
+{
+"name": "combination_lock",
+"synonyms": [
+"combination_lock"
+]
+},
+{
+"name": "pacifier",
+"synonyms": [
+"pacifier",
+"teething_ring"
+]
+},
+{
+"name": "comic_book",
+"synonyms": [
+"comic_book"
+]
+},
+{
+"name": "compass",
+"synonyms": [
+"compass"
+]
+},
+{
+"name": "computer_keyboard",
+"synonyms": [
+"computer_keyboard",
+"keyboard_(computer)"
+]
+},
+{
+"name": "condiment",
+"synonyms": [
+"condiment"
+]
+},
+{
+"name": "cone",
+"synonyms": [
+"cone",
+"traffic_cone"
+]
+},
+{
+"name": "control",
+"synonyms": [
+"control",
+"controller"
+]
+},
+{
+"name": "convertible_(automobile)",
+"synonyms": [
+"convertible_(automobile)"
+]
+},
+{
+"name": "sofa_bed",
+"synonyms": [
+"sofa_bed"
+]
+},
+{
+"name": "cooker",
+"synonyms": [
+"cooker"
+]
+},
+{
+"name": "cookie",
+"synonyms": [
+"cookie",
+"cooky",
+"biscuit_(cookie)"
+]
+},
+{
+"name": "cooking_utensil",
+"synonyms": [
+"cooking_utensil"
+]
+},
+{
+"name": "cooler_(for_food)",
+"synonyms": [
+"cooler_(for_food)",
+"ice_chest"
+]
+},
+{
+"name": "cork_(bottle_plug)",
+"synonyms": [
+"cork_(bottle_plug)",
+"bottle_cork"
+]
+},
+{
+"name": "corkboard",
+"synonyms": [
+"corkboard"
+]
+},
+{
+"name": "corkscrew",
+"synonyms": [
+"corkscrew",
+"bottle_screw"
+]
+},
+{
+"name": "edible_corn",
+"synonyms": [
+"edible_corn",
+"corn",
+"maize"
+]
+},
+{
+"name": "cornbread",
+"synonyms": [
+"cornbread"
+]
+},
+{
+"name": "cornet",
+"synonyms": [
+"cornet",
+"horn",
+"trumpet"
+]
+},
+{
+"name": "cornice",
+"synonyms": [
+"cornice",
+"valance",
+"valance_board",
+"pelmet"
+]
+},
+{
+"name": "cornmeal",
+"synonyms": [
+"cornmeal"
+]
+},
+{
+"name": "corset",
+"synonyms": [
+"corset",
+"girdle"
+]
+},
+{
+"name": "costume",
+"synonyms": [
+"costume"
+]
+},
+{
+"name": "cougar",
+"synonyms": [
+"cougar",
+"puma",
+"catamount",
+"mountain_lion",
+"panther"
+]
+},
+{
+"name": "coverall",
+"synonyms": [
+"coverall"
+]
+},
+{
+"name": "cowbell",
+"synonyms": [
+"cowbell"
+]
+},
+{
+"name": "cowboy_hat",
+"synonyms": [
+"cowboy_hat",
+"ten-gallon_hat"
+]
+},
+{
+"name": "crab_(animal)",
+"synonyms": [
+"crab_(animal)"
+]
+},
+{
+"name": "crabmeat",
+"synonyms": [
+"crabmeat"
+]
+},
+{
+"name": "cracker",
+"synonyms": [
+"cracker"
+]
+},
+{
+"name": "crape",
+"synonyms": [
+"crape",
+"crepe",
+"French_pancake"
+]
+},
+{
+"name": "crate",
+"synonyms": [
+"crate"
+]
+},
+{
+"name": "crayon",
+"synonyms": [
+"crayon",
+"wax_crayon"
+]
+},
+{
+"name": "cream_pitcher",
+"synonyms": [
+"cream_pitcher"
+]
+},
+{
+"name": "crescent_roll",
+"synonyms": [
+"crescent_roll",
+"croissant"
+]
+},
+{
+"name": "crib",
+"synonyms": [
+"crib",
+"cot"
+]
+},
+{
+"name": "crock_pot",
+"synonyms": [
+"crock_pot",
+"earthenware_jar"
+]
+},
+{
+"name": "crossbar",
+"synonyms": [
+"crossbar"
+]
+},
+{
+"name": "crouton",
+"synonyms": [
+"crouton"
+]
+},
+{
+"name": "crow",
+"synonyms": [
+"crow"
+]
+},
+{
+"name": "crowbar",
+"synonyms": [
+"crowbar",
+"wrecking_bar",
+"pry_bar"
+]
+},
+{
+"name": "crown",
+"synonyms": [
+"crown"
+]
+},
+{
+"name": "crucifix",
+"synonyms": [
+"crucifix"
+]
+},
+{
+"name": "cruise_ship",
+"synonyms": [
+"cruise_ship",
+"cruise_liner"
+]
+},
+{
+"name": "police_cruiser",
+"synonyms": [
+"police_cruiser",
+"patrol_car",
+"police_car",
+"squad_car"
+]
+},
+{
+"name": "crumb",
+"synonyms": [
+"crumb"
+]
+},
+{
+"name": "crutch",
+"synonyms": [
+"crutch"
+]
+},
+{
+"name": "cub_(animal)",
+"synonyms": [
+"cub_(animal)"
+]
+},
+{
+"name": "cube",
+"synonyms": [
+"cube",
+"square_block"
+]
+},
+{
+"name": "cucumber",
+"synonyms": [
+"cucumber",
+"cuke"
+]
+},
+{
+"name": "cufflink",
+"synonyms": [
+"cufflink"
+]
+},
+{
+"name": "cup",
+"synonyms": [
+"cup"
+]
+},
+{
+"name": "trophy_cup",
+"synonyms": [
+"trophy_cup"
+]
+},
+{
+"name": "cupboard",
+"synonyms": [
+"cupboard",
+"closet"
+]
+},
+{
+"name": "cupcake",
+"synonyms": [
+"cupcake"
+]
+},
+{
+"name": "hair_curler",
+"synonyms": [
+"hair_curler",
+"hair_roller",
+"hair_crimper"
+]
+},
+{
+"name": "curling_iron",
+"synonyms": [
+"curling_iron"
+]
+},
+{
+"name": "curtain",
+"synonyms": [
+"curtain",
+"drapery"
+]
+},
+{
+"name": "cushion",
+"synonyms": [
+"cushion"
+]
+},
+{
+"name": "cylinder",
+"synonyms": [
+"cylinder"
+]
+},
+{
+"name": "cymbal",
+"synonyms": [
+"cymbal"
+]
+},
+{
+"name": "dagger",
+"synonyms": [
+"dagger"
+]
+},
+{
+"name": "dalmatian",
+"synonyms": [
+"dalmatian"
+]
+},
+{
+"name": "dartboard",
+"synonyms": [
+"dartboard"
+]
+},
+{
+"name": "date_(fruit)",
+"synonyms": [
+"date_(fruit)"
+]
+},
+{
+"name": "deck_chair",
+"synonyms": [
+"deck_chair",
+"beach_chair"
+]
+},
+{
+"name": "deer",
+"synonyms": [
+"deer",
+"cervid"
+]
+},
+{
+"name": "dental_floss",
+"synonyms": [
+"dental_floss",
+"floss"
+]
+},
+{
+"name": "desk",
+"synonyms": [
+"desk"
+]
+},
+{
+"name": "detergent",
+"synonyms": [
+"detergent"
+]
+},
+{
+"name": "diaper",
+"synonyms": [
+"diaper"
+]
+},
+{
+"name": "diary",
+"synonyms": [
+"diary",
+"journal"
+]
+},
+{
+"name": "die",
+"synonyms": [
+"die",
+"dice"
+]
+},
+{
+"name": "dinghy",
+"synonyms": [
+"dinghy",
+"dory",
+"rowboat"
+]
+},
+{
+"name": "dining_table",
+"synonyms": [
+"dining_table"
+]
+},
+{
+"name": "tux",
+"synonyms": [
+"tux",
+"tuxedo"
+]
+},
+{
+"name": "dish",
+"synonyms": [
+"dish"
+]
+},
+{
+"name": "dish_antenna",
+"synonyms": [
+"dish_antenna"
+]
+},
+{
+"name": "dishrag",
+"synonyms": [
+"dishrag",
+"dishcloth"
+]
+},
+{
+"name": "dishtowel",
+"synonyms": [
+"dishtowel",
+"tea_towel"
+]
+},
+{
+"name": "dishwasher",
+"synonyms": [
+"dishwasher",
+"dishwashing_machine"
+]
+},
+{
+"name": "dishwasher_detergent",
+"synonyms": [
+"dishwasher_detergent",
+"dishwashing_detergent",
+"dishwashing_liquid",
+"dishsoap"
+]
+},
+{
+"name": "dispenser",
+"synonyms": [
+"dispenser"
+]
+},
+{
+"name": "diving_board",
+"synonyms": [
+"diving_board"
+]
+},
+{
+"name": "Dixie_cup",
+"synonyms": [
+"Dixie_cup",
+"paper_cup"
+]
+},
+{
+"name": "dog",
+"synonyms": [
+"dog"
+]
+},
+{
+"name": "dog_collar",
+"synonyms": [
+"dog_collar"
+]
+},
+{
+"name": "doll",
+"synonyms": [
+"doll"
+]
+},
+{
+"name": "dollar",
+"synonyms": [
+"dollar",
+"dollar_bill",
+"one_dollar_bill"
+]
+},
+{
+"name": "dollhouse",
+"synonyms": [
+"dollhouse",
+"doll's_house"
+]
+},
+{
+"name": "dolphin",
+"synonyms": [
+"dolphin"
+]
+},
+{
+"name": "domestic_ass",
+"synonyms": [
+"domestic_ass",
+"donkey"
+]
+},
+{
+"name": "doorknob",
+"synonyms": [
+"doorknob",
+"doorhandle"
+]
+},
+{
+"name": "doormat",
+"synonyms": [
+"doormat",
+"welcome_mat"
+]
+},
+{
+"name": "doughnut",
+"synonyms": [
+"doughnut",
+"donut"
+]
+},
+{
+"name": "dove",
+"synonyms": [
+"dove"
+]
+},
+{
+"name": "dragonfly",
+"synonyms": [
+"dragonfly"
+]
+},
+{
+"name": "drawer",
+"synonyms": [
+"drawer"
+]
+},
+{
+"name": "underdrawers",
+"synonyms": [
+"underdrawers",
+"boxers",
+"boxershorts"
+]
+},
+{
+"name": "dress",
+"synonyms": [
+"dress",
+"frock"
+]
+},
+{
+"name": "dress_hat",
+"synonyms": [
+"dress_hat",
+"high_hat",
+"opera_hat",
+"silk_hat",
+"top_hat"
+]
+},
+{
+"name": "dress_suit",
+"synonyms": [
+"dress_suit"
+]
+},
+{
+"name": "dresser",
+"synonyms": [
+"dresser"
+]
+},
+{
+"name": "drill",
+"synonyms": [
+"drill"
+]
+},
+{
+"name": "drone",
+"synonyms": [
+"drone"
+]
+},
+{
+"name": "dropper",
+"synonyms": [
+"dropper",
+"eye_dropper"
+]
+},
+{
+"name": "drum_(musical_instrument)",
+"synonyms": [
+"drum_(musical_instrument)"
+]
+},
+{
+"name": "drumstick",
+"synonyms": [
+"drumstick"
+]
+},
+{
+"name": "duck",
+"synonyms": [
+"duck"
+]
+},
+{
+"name": "duckling",
+"synonyms": [
+"duckling"
+]
+},
+{
+"name": "duct_tape",
+"synonyms": [
+"duct_tape"
+]
+},
+{
+"name": "duffel_bag",
+"synonyms": [
+"duffel_bag",
+"duffle_bag",
+"duffel",
+"duffle"
+]
+},
+{
+"name": "dumbbell",
+"synonyms": [
+"dumbbell"
+]
+},
+{
+"name": "dumpster",
+"synonyms": [
+"dumpster"
+]
+},
+{
+"name": "dustpan",
+"synonyms": [
+"dustpan"
+]
+},
+{
+"name": "eagle",
+"synonyms": [
+"eagle"
+]
+},
+{
+"name": "earphone",
+"synonyms": [
+"earphone",
+"earpiece",
+"headphone"
+]
+},
+{
+"name": "earplug",
+"synonyms": [
+"earplug"
+]
+},
+{
+"name": "earring",
+"synonyms": [
+"earring"
+]
+},
+{
+"name": "easel",
+"synonyms": [
+"easel"
+]
+},
+{
+"name": "eclair",
+"synonyms": [
+"eclair"
+]
+},
+{
+"name": "eel",
+"synonyms": [
+"eel"
+]
+},
+{
+"name": "egg",
+"synonyms": [
+"egg",
+"eggs"
+]
+},
+{
+"name": "egg_roll",
+"synonyms": [
+"egg_roll",
+"spring_roll"
+]
+},
+{
+"name": "egg_yolk",
+"synonyms": [
+"egg_yolk",
+"yolk_(egg)"
+]
+},
+{
+"name": "eggbeater",
+"synonyms": [
+"eggbeater",
+"eggwhisk"
+]
+},
+{
+"name": "eggplant",
+"synonyms": [
+"eggplant",
+"aubergine"
+]
+},
+{
+"name": "electric_chair",
+"synonyms": [
+"electric_chair"
+]
+},
+{
+"name": "refrigerator",
+"synonyms": [
+"refrigerator"
+]
+},
+{
+"name": "elephant",
+"synonyms": [
+"elephant"
+]
+},
+{
+"name": "elk",
+"synonyms": [
+"elk",
+"moose"
+]
+},
+{
+"name": "envelope",
+"synonyms": [
+"envelope"
+]
+},
+{
+"name": "eraser",
+"synonyms": [
+"eraser"
+]
+},
+{
+"name": "escargot",
+"synonyms": [
+"escargot"
+]
+},
+{
+"name": "eyepatch",
+"synonyms": [
+"eyepatch"
+]
+},
+{
+"name": "falcon",
+"synonyms": [
+"falcon"
+]
+},
+{
+"name": "fan",
+"synonyms": [
+"fan"
+]
+},
+{
+"name": "faucet",
+"synonyms": [
+"faucet",
+"spigot",
+"tap"
+]
+},
+{
+"name": "fedora",
+"synonyms": [
+"fedora"
+]
+},
+{
+"name": "ferret",
+"synonyms": [
+"ferret"
+]
+},
+{
+"name": "Ferris_wheel",
+"synonyms": [
+"Ferris_wheel"
+]
+},
+{
+"name": "ferry",
+"synonyms": [
+"ferry",
+"ferryboat"
+]
+},
+{
+"name": "fig_(fruit)",
+"synonyms": [
+"fig_(fruit)"
+]
+},
+{
+"name": "fighter_jet",
+"synonyms": [
+"fighter_jet",
+"fighter_aircraft",
+"attack_aircraft"
+]
+},
+{
+"name": "figurine",
+"synonyms": [
+"figurine"
+]
+},
+{
+"name": "file_cabinet",
+"synonyms": [
+"file_cabinet",
+"filing_cabinet"
+]
+},
+{
+"name": "file_(tool)",
+"synonyms": [
+"file_(tool)"
+]
+},
+{
+"name": "fire_alarm",
+"synonyms": [
+"fire_alarm",
+"smoke_alarm"
+]
+},
+{
+"name": "fire_engine",
+"synonyms": [
+"fire_engine",
+"fire_truck"
+]
+},
+{
+"name": "fire_extinguisher",
+"synonyms": [
+"fire_extinguisher",
+"extinguisher"
+]
+},
+{
+"name": "fire_hose",
+"synonyms": [
+"fire_hose"
+]
+},
+{
+"name": "fireplace",
+"synonyms": [
+"fireplace"
+]
+},
+{
+"name": "fireplug",
+"synonyms": [
+"fireplug",
+"fire_hydrant",
+"hydrant"
+]
+},
+{
+"name": "first-aid_kit",
+"synonyms": [
+"first-aid_kit"
+]
+},
+{
+"name": "fish",
+"synonyms": [
+"fish"
+]
+},
+{
+"name": "fish_(food)",
+"synonyms": [
+"fish_(food)"
+]
+},
+{
+"name": "fishbowl",
+"synonyms": [
+"fishbowl",
+"goldfish_bowl"
+]
+},
+{
+"name": "fishing_rod",
+"synonyms": [
+"fishing_rod",
+"fishing_pole"
+]
+},
+{
+"name": "flag",
+"synonyms": [
+"flag"
+]
+},
+{
+"name": "flagpole",
+"synonyms": [
+"flagpole",
+"flagstaff"
+]
+},
+{
+"name": "flamingo",
+"synonyms": [
+"flamingo"
+]
+},
+{
+"name": "flannel",
+"synonyms": [
+"flannel"
+]
+},
+{
+"name": "flap",
+"synonyms": [
+"flap"
+]
+},
+{
+"name": "flash",
+"synonyms": [
+"flash",
+"flashbulb"
+]
+},
+{
+"name": "flashlight",
+"synonyms": [
+"flashlight",
+"torch"
+]
+},
+{
+"name": "fleece",
+"synonyms": [
+"fleece"
+]
+},
+{
+"name": "flip-flop_(sandal)",
+"synonyms": [
+"flip-flop_(sandal)"
+]
+},
+{
+"name": "flipper_(footwear)",
+"synonyms": [
+"flipper_(footwear)",
+"fin_(footwear)"
+]
+},
+{
+"name": "flower_arrangement",
+"synonyms": [
+"flower_arrangement",
+"floral_arrangement"
+]
+},
+{
+"name": "flute_glass",
+"synonyms": [
+"flute_glass",
+"champagne_flute"
+]
+},
+{
+"name": "foal",
+"synonyms": [
+"foal"
+]
+},
+{
+"name": "folding_chair",
+"synonyms": [
+"folding_chair"
+]
+},
+{
+"name": "food_processor",
+"synonyms": [
+"food_processor"
+]
+},
+{
+"name": "football_(American)",
+"synonyms": [
+"football_(American)"
+]
+},
+{
+"name": "football_helmet",
+"synonyms": [
+"football_helmet"
+]
+},
+{
+"name": "footstool",
+"synonyms": [
+"footstool",
+"footrest"
+]
+},
+{
+"name": "fork",
+"synonyms": [
+"fork"
+]
+},
+{
+"name": "forklift",
+"synonyms": [
+"forklift"
+]
+},
+{
+"name": "freight_car",
+"synonyms": [
+"freight_car"
+]
+},
+{
+"name": "French_toast",
+"synonyms": [
+"French_toast"
+]
+},
+{
+"name": "freshener",
+"synonyms": [
+"freshener",
+"air_freshener"
+]
+},
+{
+"name": "frisbee",
+"synonyms": [
+"frisbee"
+]
+},
+{
+"name": "frog",
+"synonyms": [
+"frog",
+"toad",
+"toad_frog"
+]
+},
+{
+"name": "fruit_juice",
+"synonyms": [
+"fruit_juice"
+]
+},
+{
+"name": "frying_pan",
+"synonyms": [
+"frying_pan",
+"frypan",
+"skillet"
+]
+},
+{
+"name": "fudge",
+"synonyms": [
+"fudge"
+]
+},
+{
+"name": "funnel",
+"synonyms": [
+"funnel"
+]
+},
+{
+"name": "futon",
+"synonyms": [
+"futon"
+]
+},
+{
+"name": "gag",
+"synonyms": [
+"gag",
+"muzzle"
+]
+},
+{
+"name": "garbage",
+"synonyms": [
+"garbage"
+]
+},
+{
+"name": "garbage_truck",
+"synonyms": [
+"garbage_truck"
+]
+},
+{
+"name": "garden_hose",
+"synonyms": [
+"garden_hose"
+]
+},
+{
+"name": "gargle",
+"synonyms": [
+"gargle",
+"mouthwash"
+]
+},
+{
+"name": "gargoyle",
+"synonyms": [
+"gargoyle"
+]
+},
+{
+"name": "garlic",
+"synonyms": [
+"garlic",
+"ail"
+]
+},
+{
+"name": "gasmask",
+"synonyms": [
+"gasmask",
+"respirator",
+"gas_helmet"
+]
+},
+{
+"name": "gazelle",
+"synonyms": [
+"gazelle"
+]
+},
+{
+"name": "gelatin",
+"synonyms": [
+"gelatin",
+"jelly"
+]
+},
+{
+"name": "gemstone",
+"synonyms": [
+"gemstone"
+]
+},
+{
+"name": "generator",
+"synonyms": [
+"generator"
+]
+},
+{
+"name": "giant_panda",
+"synonyms": [
+"giant_panda",
+"panda",
+"panda_bear"
+]
+},
+{
+"name": "gift_wrap",
+"synonyms": [
+"gift_wrap"
+]
+},
+{
+"name": "ginger",
+"synonyms": [
+"ginger",
+"gingerroot"
+]
+},
+{
+"name": "giraffe",
+"synonyms": [
+"giraffe"
+]
+},
+{
+"name": "cincture",
+"synonyms": [
+"cincture",
+"sash",
+"waistband",
+"waistcloth"
+]
+},
+{
+"name": "glass_(drink_container)",
+"synonyms": [
+"glass_(drink_container)",
+"drinking_glass"
+]
+},
+{
+"name": "globe",
+"synonyms": [
+"globe"
+]
+},
+{
+"name": "glove",
+"synonyms": [
+"glove"
+]
+},
+{
+"name": "goat",
+"synonyms": [
+"goat"
+]
+},
+{
+"name": "goggles",
+"synonyms": [
+"goggles"
+]
+},
+{
+"name": "goldfish",
+"synonyms": [
+"goldfish"
+]
+},
+{
+"name": "golf_club",
+"synonyms": [
+"golf_club",
+"golf-club"
+]
+},
+{
+"name": "golfcart",
+"synonyms": [
+"golfcart"
+]
+},
+{
+"name": "gondola_(boat)",
+"synonyms": [
+"gondola_(boat)"
+]
+},
+{
+"name": "goose",
+"synonyms": [
+"goose"
+]
+},
+{
+"name": "gorilla",
+"synonyms": [
+"gorilla"
+]
+},
+{
+"name": "gourd",
+"synonyms": [
+"gourd"
+]
+},
+{
+"name": "grape",
+"synonyms": [
+"grape"
+]
+},
+{
+"name": "grater",
+"synonyms": [
+"grater"
+]
+},
+{
+"name": "gravestone",
+"synonyms": [
+"gravestone",
+"headstone",
+"tombstone"
+]
+},
+{
+"name": "gravy_boat",
+"synonyms": [
+"gravy_boat",
+"gravy_holder"
+]
+},
+{
+"name": "green_bean",
+"synonyms": [
+"green_bean"
+]
+},
+{
+"name": "green_onion",
+"synonyms": [
+"green_onion",
+"spring_onion",
+"scallion"
+]
+},
+{
+"name": "griddle",
+"synonyms": [
+"griddle"
+]
+},
+{
+"name": "grill",
+"synonyms": [
+"grill",
+"grille",
+"grillwork",
+"radiator_grille"
+]
+},
+{
+"name": "grits",
+"synonyms": [
+"grits",
+"hominy_grits"
+]
+},
+{
+"name": "grizzly",
+"synonyms": [
+"grizzly",
+"grizzly_bear"
+]
+},
+{
+"name": "grocery_bag",
+"synonyms": [
+"grocery_bag"
+]
+},
+{
+"name": "guitar",
+"synonyms": [
+"guitar"
+]
+},
+{
+"name": "gull",
+"synonyms": [
+"gull",
+"seagull"
+]
+},
+{
+"name": "gun",
+"synonyms": [
+"gun"
+]
+},
+{
+"name": "hairbrush",
+"synonyms": [
+"hairbrush"
+]
+},
+{
+"name": "hairnet",
+"synonyms": [
+"hairnet"
+]
+},
+{
+"name": "hairpin",
+"synonyms": [
+"hairpin"
+]
+},
+{
+"name": "halter_top",
+"synonyms": [
+"halter_top"
+]
+},
+{
+"name": "ham",
+"synonyms": [
+"ham",
+"jambon",
+"gammon"
+]
+},
+{
+"name": "hamburger",
+"synonyms": [
+"hamburger",
+"beefburger",
+"burger"
+]
+},
+{
+"name": "hammer",
+"synonyms": [
+"hammer"
+]
+},
+{
+"name": "hammock",
+"synonyms": [
+"hammock"
+]
+},
+{
+"name": "hamper",
+"synonyms": [
+"hamper"
+]
+},
+{
+"name": "hamster",
+"synonyms": [
+"hamster"
+]
+},
+{
+"name": "hair_dryer",
+"synonyms": [
+"hair_dryer"
+]
+},
+{
+"name": "hand_glass",
+"synonyms": [
+"hand_glass",
+"hand_mirror"
+]
+},
+{
+"name": "hand_towel",
+"synonyms": [
+"hand_towel",
+"face_towel"
+]
+},
+{
+"name": "handcart",
+"synonyms": [
+"handcart",
+"pushcart",
+"hand_truck"
+]
+},
+{
+"name": "handcuff",
+"synonyms": [
+"handcuff"
+]
+},
+{
+"name": "handkerchief",
+"synonyms": [
+"handkerchief"
+]
+},
+{
+"name": "handle",
+"synonyms": [
+"handle",
+"grip",
+"handgrip"
+]
+},
+{
+"name": "handsaw",
+"synonyms": [
+"handsaw",
+"carpenter's_saw"
+]
+},
+{
+"name": "hardback_book",
+"synonyms": [
+"hardback_book",
+"hardcover_book"
+]
+},
+{
+"name": "harmonium",
+"synonyms": [
+"harmonium",
+"organ_(musical_instrument)",
+"reed_organ_(musical_instrument)"
+]
+},
+{
+"name": "hat",
+"synonyms": [
+"hat"
+]
+},
+{
+"name": "hatbox",
+"synonyms": [
+"hatbox"
+]
+},
+{
+"name": "veil",
+"synonyms": [
+"veil"
+]
+},
+{
+"name": "headband",
+"synonyms": [
+"headband"
+]
+},
+{
+"name": "headboard",
+"synonyms": [
+"headboard"
+]
+},
+{
+"name": "headlight",
+"synonyms": [
+"headlight",
+"headlamp"
+]
+},
+{
+"name": "headscarf",
+"synonyms": [
+"headscarf"
+]
+},
+{
+"name": "headset",
+"synonyms": [
+"headset"
+]
+},
+{
+"name": "headstall_(for_horses)",
+"synonyms": [
+"headstall_(for_horses)",
+"headpiece_(for_horses)"
+]
+},
+{
+"name": "heart",
+"synonyms": [
+"heart"
+]
+},
+{
+"name": "heater",
+"synonyms": [
+"heater",
+"warmer"
+]
+},
+{
+"name": "helicopter",
+"synonyms": [
+"helicopter"
+]
+},
+{
+"name": "helmet",
+"synonyms": [
+"helmet"
+]
+},
+{
+"name": "heron",
+"synonyms": [
+"heron"
+]
+},
+{
+"name": "highchair",
+"synonyms": [
+"highchair",
+"feeding_chair"
+]
+},
+{
+"name": "hinge",
+"synonyms": [
+"hinge"
+]
+},
+{
+"name": "hippopotamus",
+"synonyms": [
+"hippopotamus"
+]
+},
+{
+"name": "hockey_stick",
+"synonyms": [
+"hockey_stick"
+]
+},
+{
+"name": "hog",
+"synonyms": [
+"hog",
+"pig"
+]
+},
+{
+"name": "home_plate_(baseball)",
+"synonyms": [
+"home_plate_(baseball)",
+"home_base_(baseball)"
+]
+},
+{
+"name": "honey",
+"synonyms": [
+"honey"
+]
+},
+{
+"name": "fume_hood",
+"synonyms": [
+"fume_hood",
+"exhaust_hood"
+]
+},
+{
+"name": "hook",
+"synonyms": [
+"hook"
+]
+},
+{
+"name": "hookah",
+"synonyms": [
+"hookah",
+"narghile",
+"nargileh",
+"sheesha",
+"shisha",
+"water_pipe"
+]
+},
+{
+"name": "hornet",
+"synonyms": [
+"hornet"
+]
+},
+{
+"name": "horse",
+"synonyms": [
+"horse"
+]
+},
+{
+"name": "hose",
+"synonyms": [
+"hose",
+"hosepipe"
+]
+},
+{
+"name": "hot-air_balloon",
+"synonyms": [
+"hot-air_balloon"
+]
+},
+{
+"name": "hotplate",
+"synonyms": [
+"hotplate"
+]
+},
+{
+"name": "hot_sauce",
+"synonyms": [
+"hot_sauce"
+]
+},
+{
+"name": "hourglass",
+"synonyms": [
+"hourglass"
+]
+},
+{
+"name": "houseboat",
+"synonyms": [
+"houseboat"
+]
+},
+{
+"name": "hummingbird",
+"synonyms": [
+"hummingbird"
+]
+},
+{
+"name": "hummus",
+"synonyms": [
+"hummus",
+"humus",
+"hommos",
+"hoummos",
+"humous"
+]
+},
+{
+"name": "polar_bear",
+"synonyms": [
+"polar_bear"
+]
+},
+{
+"name": "icecream",
+"synonyms": [
+"icecream"
+]
+},
+{
+"name": "popsicle",
+"synonyms": [
+"popsicle"
+]
+},
+{
+"name": "ice_maker",
+"synonyms": [
+"ice_maker"
+]
+},
+{
+"name": "ice_pack",
+"synonyms": [
+"ice_pack",
+"ice_bag"
+]
+},
+{
+"name": "ice_skate",
+"synonyms": [
+"ice_skate"
+]
+},
+{
+"name": "igniter",
+"synonyms": [
+"igniter",
+"ignitor",
+"lighter"
+]
+},
+{
+"name": "inhaler",
+"synonyms": [
+"inhaler",
+"inhalator"
+]
+},
+{
+"name": "iPod",
+"synonyms": [
+"iPod"
+]
+},
+{
+"name": "iron_(for_clothing)",
+"synonyms": [
+"iron_(for_clothing)",
+"smoothing_iron_(for_clothing)"
+]
+},
+{
+"name": "ironing_board",
+"synonyms": [
+"ironing_board"
+]
+},
+{
+"name": "jacket",
+"synonyms": [
+"jacket"
+]
+},
+{
+"name": "jam",
+"synonyms": [
+"jam"
+]
+},
+{
+"name": "jar",
+"synonyms": [
+"jar"
+]
+},
+{
+"name": "jean",
+"synonyms": [
+"jean",
+"blue_jean",
+"denim"
+]
+},
+{
+"name": "jeep",
+"synonyms": [
+"jeep",
+"landrover"
+]
+},
+{
+"name": "jelly_bean",
+"synonyms": [
+"jelly_bean",
+"jelly_egg"
+]
+},
+{
+"name": "jersey",
+"synonyms": [
+"jersey",
+"T-shirt",
+"tee_shirt"
+]
+},
+{
+"name": "jet_plane",
+"synonyms": [
+"jet_plane",
+"jet-propelled_plane"
+]
+},
+{
+"name": "jewel",
+"synonyms": [
+"jewel",
+"gem",
+"precious_stone"
+]
+},
+{
+"name": "jewelry",
+"synonyms": [
+"jewelry",
+"jewellery"
+]
+},
+{
+"name": "joystick",
+"synonyms": [
+"joystick"
+]
+},
+{
+"name": "jumpsuit",
+"synonyms": [
+"jumpsuit"
+]
+},
+{
+"name": "kayak",
+"synonyms": [
+"kayak"
+]
+},
+{
+"name": "keg",
+"synonyms": [
+"keg"
+]
+},
+{
+"name": "kennel",
+"synonyms": [
+"kennel",
+"doghouse"
+]
+},
+{
+"name": "kettle",
+"synonyms": [
+"kettle",
+"boiler"
+]
+},
+{
+"name": "key",
+"synonyms": [
+"key"
+]
+},
+{
+"name": "keycard",
+"synonyms": [
+"keycard"
+]
+},
+{
+"name": "kilt",
+"synonyms": [
+"kilt"
+]
+},
+{
+"name": "kimono",
+"synonyms": [
+"kimono"
+]
+},
+{
+"name": "kitchen_sink",
+"synonyms": [
+"kitchen_sink"
+]
+},
+{
+"name": "kitchen_table",
+"synonyms": [
+"kitchen_table"
+]
+},
+{
+"name": "kite",
+"synonyms": [
+"kite"
+]
+},
+{
+"name": "kitten",
+"synonyms": [
+"kitten",
+"kitty"
+]
+},
+{
+"name": "kiwi_fruit",
+"synonyms": [
+"kiwi_fruit"
+]
+},
+{
+"name": "knee_pad",
+"synonyms": [
+"knee_pad"
+]
+},
+{
+"name": "knife",
+"synonyms": [
+"knife"
+]
+},
+{
+"name": "knitting_needle",
+"synonyms": [
+"knitting_needle"
+]
+},
+{
+"name": "knob",
+"synonyms": [
+"knob"
+]
+},
+{
+"name": "knocker_(on_a_door)",
+"synonyms": [
+"knocker_(on_a_door)",
+"doorknocker"
+]
+},
+{
+"name": "koala",
+"synonyms": [
+"koala",
+"koala_bear"
+]
+},
+{
+"name": "lab_coat",
+"synonyms": [
+"lab_coat",
+"laboratory_coat"
+]
+},
+{
+"name": "ladder",
+"synonyms": [
+"ladder"
+]
+},
+{
+"name": "ladle",
+"synonyms": [
+"ladle"
+]
+},
+{
+"name": "ladybug",
+"synonyms": [
+"ladybug",
+"ladybeetle",
+"ladybird_beetle"
+]
+},
+{
+"name": "lamb_(animal)",
+"synonyms": [
+"lamb_(animal)"
+]
+},
+{
+"name": "lamb-chop",
+"synonyms": [
+"lamb-chop",
+"lambchop"
+]
+},
+{
+"name": "lamp",
+"synonyms": [
+"lamp"
+]
+},
+{
+"name": "lamppost",
+"synonyms": [
+"lamppost"
+]
+},
+{
+"name": "lampshade",
+"synonyms": [
+"lampshade"
+]
+},
+{
+"name": "lantern",
+"synonyms": [
+"lantern"
+]
+},
+{
+"name": "lanyard",
+"synonyms": [
+"lanyard",
+"laniard"
+]
+},
+{
+"name": "laptop_computer",
+"synonyms": [
+"laptop_computer",
+"notebook_computer"
+]
+},
+{
+"name": "lasagna",
+"synonyms": [
+"lasagna",
+"lasagne"
+]
+},
+{
+"name": "latch",
+"synonyms": [
+"latch"
+]
+},
+{
+"name": "lawn_mower",
+"synonyms": [
+"lawn_mower"
+]
+},
+{
+"name": "leather",
+"synonyms": [
+"leather"
+]
+},
+{
+"name": "legging_(clothing)",
+"synonyms": [
+"legging_(clothing)",
+"leging_(clothing)",
+"leg_covering"
+]
+},
+{
+"name": "Lego",
+"synonyms": [
+"Lego",
+"Lego_set"
+]
+},
+{
+"name": "legume",
+"synonyms": [
+"legume"
+]
+},
+{
+"name": "lemon",
+"synonyms": [
+"lemon"
+]
+},
+{
+"name": "lemonade",
+"synonyms": [
+"lemonade"
+]
+},
+{
+"name": "lettuce",
+"synonyms": [
+"lettuce"
+]
+},
+{
+"name": "license_plate",
+"synonyms": [
+"license_plate",
+"numberplate"
+]
+},
+{
+"name": "life_buoy",
+"synonyms": [
+"life_buoy",
+"lifesaver",
+"life_belt",
+"life_ring"
+]
+},
+{
+"name": "life_jacket",
+"synonyms": [
+"life_jacket",
+"life_vest"
+]
+},
+{
+"name": "lightbulb",
+"synonyms": [
+"lightbulb"
+]
+},
+{
+"name": "lightning_rod",
+"synonyms": [
+"lightning_rod",
+"lightning_conductor"
+]
+},
+{
+"name": "lime",
+"synonyms": [
+"lime"
+]
+},
+{
+"name": "limousine",
+"synonyms": [
+"limousine"
+]
+},
+{
+"name": "lion",
+"synonyms": [
+"lion"
+]
+},
+{
+"name": "lip_balm",
+"synonyms": [
+"lip_balm"
+]
+},
+{
+"name": "liquor",
+"synonyms": [
+"liquor",
+"spirits",
+"hard_liquor",
+"liqueur",
+"cordial"
+]
+},
+{
+"name": "lizard",
+"synonyms": [
+"lizard"
+]
+},
+{
+"name": "log",
+"synonyms": [
+"log"
+]
+},
+{
+"name": "lollipop",
+"synonyms": [
+"lollipop"
+]
+},
+{
+"name": "speaker_(stero_equipment)",
+"synonyms": [
+"speaker_(stero_equipment)"
+]
+},
+{
+"name": "loveseat",
+"synonyms": [
+"loveseat"
+]
+},
+{
+"name": "machine_gun",
+"synonyms": [
+"machine_gun"
+]
+},
+{
+"name": "magazine",
+"synonyms": [
+"magazine"
+]
+},
+{
+"name": "magnet",
+"synonyms": [
+"magnet"
+]
+},
+{
+"name": "mail_slot",
+"synonyms": [
+"mail_slot"
+]
+},
+{
+"name": "mailbox_(at_home)",
+"synonyms": [
+"mailbox_(at_home)",
+"letter_box_(at_home)"
+]
+},
+{
+"name": "mallard",
+"synonyms": [
+"mallard"
+]
+},
+{
+"name": "mallet",
+"synonyms": [
+"mallet"
+]
+},
+{
+"name": "mammoth",
+"synonyms": [
+"mammoth"
+]
+},
+{
+"name": "manatee",
+"synonyms": [
+"manatee"
+]
+},
+{
+"name": "mandarin_orange",
+"synonyms": [
+"mandarin_orange"
+]
+},
+{
+"name": "manger",
+"synonyms": [
+"manger",
+"trough"
+]
+},
+{
+"name": "manhole",
+"synonyms": [
+"manhole"
+]
+},
+{
+"name": "map",
+"synonyms": [
+"map"
+]
+},
+{
+"name": "marker",
+"synonyms": [
+"marker"
+]
+},
+{
+"name": "martini",
+"synonyms": [
+"martini"
+]
+},
+{
+"name": "mascot",
+"synonyms": [
+"mascot"
+]
+},
+{
+"name": "mashed_potato",
+"synonyms": [
+"mashed_potato"
+]
+},
+{
+"name": "masher",
+"synonyms": [
+"masher"
+]
+},
+{
+"name": "mask",
+"synonyms": [
+"mask",
+"facemask"
+]
+},
+{
+"name": "mast",
+"synonyms": [
+"mast"
+]
+},
+{
+"name": "mat_(gym_equipment)",
+"synonyms": [
+"mat_(gym_equipment)",
+"gym_mat"
+]
+},
+{
+"name": "matchbox",
+"synonyms": [
+"matchbox"
+]
+},
+{
+"name": "mattress",
+"synonyms": [
+"mattress"
+]
+},
+{
+"name": "measuring_cup",
+"synonyms": [
+"measuring_cup"
+]
+},
+{
+"name": "measuring_stick",
+"synonyms": [
+"measuring_stick",
+"ruler_(measuring_stick)",
+"measuring_rod"
+]
+},
+{
+"name": "meatball",
+"synonyms": [
+"meatball"
+]
+},
+{
+"name": "medicine",
+"synonyms": [
+"medicine"
+]
+},
+{
+"name": "melon",
+"synonyms": [
+"melon"
+]
+},
+{
+"name": "microphone",
+"synonyms": [
+"microphone"
+]
+},
+{
+"name": "microscope",
+"synonyms": [
+"microscope"
+]
+},
+{
+"name": "microwave_oven",
+"synonyms": [
+"microwave_oven"
+]
+},
+{
+"name": "milestone",
+"synonyms": [
+"milestone",
+"milepost"
+]
+},
+{
+"name": "milk",
+"synonyms": [
+"milk"
+]
+},
+{
+"name": "milk_can",
+"synonyms": [
+"milk_can"
+]
+},
+{
+"name": "milkshake",
+"synonyms": [
+"milkshake"
+]
+},
+{
+"name": "minivan",
+"synonyms": [
+"minivan"
+]
+},
+{
+"name": "mint_candy",
+"synonyms": [
+"mint_candy"
+]
+},
+{
+"name": "mirror",
+"synonyms": [
+"mirror"
+]
+},
+{
+"name": "mitten",
+"synonyms": [
+"mitten"
+]
+},
+{
+"name": "mixer_(kitchen_tool)",
+"synonyms": [
+"mixer_(kitchen_tool)",
+"stand_mixer"
+]
+},
+{
+"name": "money",
+"synonyms": [
+"money"
+]
+},
+{
+"name": "monitor_(computer_equipment) computer_monitor",
+"synonyms": [
+"monitor_(computer_equipment) computer_monitor"
+]
+},
+{
+"name": "monkey",
+"synonyms": [
+"monkey"
+]
+},
+{
+"name": "motor",
+"synonyms": [
+"motor"
+]
+},
+{
+"name": "motor_scooter",
+"synonyms": [
+"motor_scooter",
+"scooter"
+]
+},
+{
+"name": "motor_vehicle",
+"synonyms": [
+"motor_vehicle",
+"automotive_vehicle"
+]
+},
+{
+"name": "motorcycle",
+"synonyms": [
+"motorcycle"
+]
+},
+{
+"name": "mound_(baseball)",
+"synonyms": [
+"mound_(baseball)",
+"pitcher's_mound"
+]
+},
+{
+"name": "mouse_(computer_equipment)",
+"synonyms": [
+"mouse_(computer_equipment)",
+"computer_mouse"
+]
+},
+{
+"name": "mousepad",
+"synonyms": [
+"mousepad"
+]
+},
+{
+"name": "muffin",
+"synonyms": [
+"muffin"
+]
+},
+{
+"name": "mug",
+"synonyms": [
+"mug"
+]
+},
+{
+"name": "mushroom",
+"synonyms": [
+"mushroom"
+]
+},
+{
+"name": "music_stool",
+"synonyms": [
+"music_stool",
+"piano_stool"
+]
+},
+{
+"name": "musical_instrument",
+"synonyms": [
+"musical_instrument",
+"instrument_(musical)"
+]
+},
+{
+"name": "nailfile",
+"synonyms": [
+"nailfile"
+]
+},
+{
+"name": "napkin",
+"synonyms": [
+"napkin",
+"table_napkin",
+"serviette"
+]
+},
+{
+"name": "neckerchief",
+"synonyms": [
+"neckerchief"
+]
+},
+{
+"name": "necklace",
+"synonyms": [
+"necklace"
+]
+},
+{
+"name": "necktie",
+"synonyms": [
+"necktie",
+"tie_(necktie)"
+]
+},
+{
+"name": "needle",
+"synonyms": [
+"needle"
+]
+},
+{
+"name": "nest",
+"synonyms": [
+"nest"
+]
+},
+{
+"name": "newspaper",
+"synonyms": [
+"newspaper",
+"paper_(newspaper)"
+]
+},
+{
+"name": "newsstand",
+"synonyms": [
+"newsstand"
+]
+},
+{
+"name": "nightshirt",
+"synonyms": [
+"nightshirt",
+"nightwear",
+"sleepwear",
+"nightclothes"
+]
+},
+{
+"name": "nosebag_(for_animals)",
+"synonyms": [
+"nosebag_(for_animals)",
+"feedbag"
+]
+},
+{
+"name": "noseband_(for_animals)",
+"synonyms": [
+"noseband_(for_animals)",
+"nosepiece_(for_animals)"
+]
+},
+{
+"name": "notebook",
+"synonyms": [
+"notebook"
+]
+},
+{
+"name": "notepad",
+"synonyms": [
+"notepad"
+]
+},
+{
+"name": "nut",
+"synonyms": [
+"nut"
+]
+},
+{
+"name": "nutcracker",
+"synonyms": [
+"nutcracker"
+]
+},
+{
+"name": "oar",
+"synonyms": [
+"oar"
+]
+},
+{
+"name": "octopus_(food)",
+"synonyms": [
+"octopus_(food)"
+]
+},
+{
+"name": "octopus_(animal)",
+"synonyms": [
+"octopus_(animal)"
+]
+},
+{
+"name": "oil_lamp",
+"synonyms": [
+"oil_lamp",
+"kerosene_lamp",
+"kerosine_lamp"
+]
+},
+{
+"name": "olive_oil",
+"synonyms": [
+"olive_oil"
+]
+},
+{
+"name": "omelet",
+"synonyms": [
+"omelet",
+"omelette"
+]
+},
+{
+"name": "onion",
+"synonyms": [
+"onion"
+]
+},
+{
+"name": "orange_(fruit)",
+"synonyms": [
+"orange_(fruit)"
+]
+},
+{
+"name": "orange_juice",
+"synonyms": [
+"orange_juice"
+]
+},
+{
+"name": "ostrich",
+"synonyms": [
+"ostrich"
+]
+},
+{
+"name": "ottoman",
+"synonyms": [
+"ottoman",
+"pouf",
+"pouffe",
+"hassock"
+]
+},
+{
+"name": "oven",
+"synonyms": [
+"oven"
+]
+},
+{
+"name": "overalls_(clothing)",
+"synonyms": [
+"overalls_(clothing)"
+]
+},
+{
+"name": "owl",
+"synonyms": [
+"owl"
+]
+},
+{
+"name": "packet",
+"synonyms": [
+"packet"
+]
+},
+{
+"name": "inkpad",
+"synonyms": [
+"inkpad",
+"inking_pad",
+"stamp_pad"
+]
+},
+{
+"name": "pad",
+"synonyms": [
+"pad"
+]
+},
+{
+"name": "paddle",
+"synonyms": [
+"paddle",
+"boat_paddle"
+]
+},
+{
+"name": "padlock",
+"synonyms": [
+"padlock"
+]
+},
+{
+"name": "paintbrush",
+"synonyms": [
+"paintbrush"
+]
+},
+{
+"name": "painting",
+"synonyms": [
+"painting"
+]
+},
+{
+"name": "pajamas",
+"synonyms": [
+"pajamas",
+"pyjamas"
+]
+},
+{
+"name": "palette",
+"synonyms": [
+"palette",
+"pallet"
+]
+},
+{
+"name": "pan_(for_cooking)",
+"synonyms": [
+"pan_(for_cooking)",
+"cooking_pan"
+]
+},
+{
+"name": "pan_(metal_container)",
+"synonyms": [
+"pan_(metal_container)"
+]
+},
+{
+"name": "pancake",
+"synonyms": [
+"pancake"
+]
+},
+{
+"name": "pantyhose",
+"synonyms": [
+"pantyhose"
+]
+},
+{
+"name": "papaya",
+"synonyms": [
+"papaya"
+]
+},
+{
+"name": "paper_plate",
+"synonyms": [
+"paper_plate"
+]
+},
+{
+"name": "paper_towel",
+"synonyms": [
+"paper_towel"
+]
+},
+{
+"name": "paperback_book",
+"synonyms": [
+"paperback_book",
+"paper-back_book",
+"softback_book",
+"soft-cover_book"
+]
+},
+{
+"name": "paperweight",
+"synonyms": [
+"paperweight"
+]
+},
+{
+"name": "parachute",
+"synonyms": [
+"parachute"
+]
+},
+{
+"name": "parakeet",
+"synonyms": [
+"parakeet",
+"parrakeet",
+"parroket",
+"paraquet",
+"paroquet",
+"parroquet"
+]
+},
+{
+"name": "parasail_(sports)",
+"synonyms": [
+"parasail_(sports)"
+]
+},
+{
+"name": "parasol",
+"synonyms": [
+"parasol",
+"sunshade"
+]
+},
+{
+"name": "parchment",
+"synonyms": [
+"parchment"
+]
+},
+{
+"name": "parka",
+"synonyms": [
+"parka",
+"anorak"
+]
+},
+{
+"name": "parking_meter",
+"synonyms": [
+"parking_meter"
+]
+},
+{
+"name": "parrot",
+"synonyms": [
+"parrot"
+]
+},
+{
+"name": "passenger_car_(part_of_a_train)",
+"synonyms": [
+"passenger_car_(part_of_a_train)",
+"coach_(part_of_a_train)"
+]
+},
+{
+"name": "passenger_ship",
+"synonyms": [
+"passenger_ship"
+]
+},
+{
+"name": "passport",
+"synonyms": [
+"passport"
+]
+},
+{
+"name": "pastry",
+"synonyms": [
+"pastry"
+]
+},
+{
+"name": "patty_(food)",
+"synonyms": [
+"patty_(food)"
+]
+},
+{
+"name": "pea_(food)",
+"synonyms": [
+"pea_(food)"
+]
+},
+{
+"name": "peach",
+"synonyms": [
+"peach"
+]
+},
+{
+"name": "peanut_butter",
+"synonyms": [
+"peanut_butter"
+]
+},
+{
+"name": "pear",
+"synonyms": [
+"pear"
+]
+},
+{
+"name": "peeler_(tool_for_fruit_and_vegetables)",
+"synonyms": [
+"peeler_(tool_for_fruit_and_vegetables)"
+]
+},
+{
+"name": "wooden_leg",
+"synonyms": [
+"wooden_leg",
+"pegleg"
+]
+},
+{
+"name": "pegboard",
+"synonyms": [
+"pegboard"
+]
+},
+{
+"name": "pelican",
+"synonyms": [
+"pelican"
+]
+},
+{
+"name": "pen",
+"synonyms": [
+"pen"
+]
+},
+{
+"name": "pencil",
+"synonyms": [
+"pencil"
+]
+},
+{
+"name": "pencil_box",
+"synonyms": [
+"pencil_box",
+"pencil_case"
+]
+},
+{
+"name": "pencil_sharpener",
+"synonyms": [
+"pencil_sharpener"
+]
+},
+{
+"name": "pendulum",
+"synonyms": [
+"pendulum"
+]
+},
+{
+"name": "penguin",
+"synonyms": [
+"penguin"
+]
+},
+{
+"name": "pennant",
+"synonyms": [
+"pennant"
+]
+},
+{
+"name": "penny_(coin)",
+"synonyms": [
+"penny_(coin)"
+]
+},
+{
+"name": "pepper",
+"synonyms": [
+"pepper",
+"peppercorn"
+]
+},
+{
+"name": "pepper_mill",
+"synonyms": [
+"pepper_mill",
+"pepper_grinder"
+]
+},
+{
+"name": "perfume",
+"synonyms": [
+"perfume"
+]
+},
+{
+"name": "persimmon",
+"synonyms": [
+"persimmon"
+]
+},
+{
+"name": "person",
+"synonyms": [
+"person",
+"baby",
+"child",
+"boy",
+"girl",
+"man",
+"woman",
+"human"
+]
+},
+{
+"name": "pet",
+"synonyms": [
+"pet"
+]
+},
+{
+"name": "pew_(church_bench)",
+"synonyms": [
+"pew_(church_bench)",
+"church_bench"
+]
+},
+{
+"name": "phonebook",
+"synonyms": [
+"phonebook",
+"telephone_book",
+"telephone_directory"
+]
+},
+{
+"name": "phonograph_record",
+"synonyms": [
+"phonograph_record",
+"phonograph_recording",
+"record_(phonograph_recording)"
+]
+},
+{
+"name": "piano",
+"synonyms": [
+"piano"
+]
+},
+{
+"name": "pickle",
+"synonyms": [
+"pickle"
+]
+},
+{
+"name": "pickup_truck",
+"synonyms": [
+"pickup_truck"
+]
+},
+{
+"name": "pie",
+"synonyms": [
+"pie"
+]
+},
+{
+"name": "pigeon",
+"synonyms": [
+"pigeon"
+]
+},
+{
+"name": "piggy_bank",
+"synonyms": [
+"piggy_bank",
+"penny_bank"
+]
+},
+{
+"name": "pillow",
+"synonyms": [
+"pillow"
+]
+},
+{
+"name": "pin_(non_jewelry)",
+"synonyms": [
+"pin_(non_jewelry)"
+]
+},
+{
+"name": "pineapple",
+"synonyms": [
+"pineapple"
+]
+},
+{
+"name": "pinecone",
+"synonyms": [
+"pinecone"
+]
+},
+{
+"name": "ping-pong_ball",
+"synonyms": [
+"ping-pong_ball"
+]
+},
+{
+"name": "pinwheel",
+"synonyms": [
+"pinwheel"
+]
+},
+{
+"name": "tobacco_pipe",
+"synonyms": [
+"tobacco_pipe"
+]
+},
+{
+"name": "pipe",
+"synonyms": [
+"pipe",
+"piping"
+]
+},
+{
+"name": "pistol",
+"synonyms": [
+"pistol",
+"handgun"
+]
+},
+{
+"name": "pita_(bread)",
+"synonyms": [
+"pita_(bread)",
+"pocket_bread"
+]
+},
+{
+"name": "pitcher_(vessel_for_liquid)",
+"synonyms": [
+"pitcher_(vessel_for_liquid)",
+"ewer"
+]
+},
+{
+"name": "pitchfork",
+"synonyms": [
+"pitchfork"
+]
+},
+{
+"name": "pizza",
+"synonyms": [
+"pizza"
+]
+},
+{
+"name": "place_mat",
+"synonyms": [
+"place_mat"
+]
+},
+{
+"name": "plate",
+"synonyms": [
+"plate"
+]
+},
+{
+"name": "platter",
+"synonyms": [
+"platter"
+]
+},
+{
+"name": "playpen",
+"synonyms": [
+"playpen"
+]
+},
+{
+"name": "pliers",
+"synonyms": [
+"pliers",
+"plyers"
+]
+},
+{
+"name": "plow_(farm_equipment)",
+"synonyms": [
+"plow_(farm_equipment)",
+"plough_(farm_equipment)"
+]
+},
+{
+"name": "plume",
+"synonyms": [
+"plume"
+]
+},
+{
+"name": "pocket_watch",
+"synonyms": [
+"pocket_watch"
+]
+},
+{
+"name": "pocketknife",
+"synonyms": [
+"pocketknife"
+]
+},
+{
+"name": "poker_(fire_stirring_tool)",
+"synonyms": [
+"poker_(fire_stirring_tool)",
+"stove_poker",
+"fire_hook"
+]
+},
+{
+"name": "pole",
+"synonyms": [
+"pole",
+"post"
+]
+},
+{
+"name": "polo_shirt",
+"synonyms": [
+"polo_shirt",
+"sport_shirt"
+]
+},
+{
+"name": "poncho",
+"synonyms": [
+"poncho"
+]
+},
+{
+"name": "pony",
+"synonyms": [
+"pony"
+]
+},
+{
+"name": "pool_table",
+"synonyms": [
+"pool_table",
+"billiard_table",
+"snooker_table"
+]
+},
+{
+"name": "pop_(soda)",
+"synonyms": [
+"pop_(soda)",
+"soda_(pop)",
+"tonic",
+"soft_drink"
+]
+},
+{
+"name": "postbox_(public)",
+"synonyms": [
+"postbox_(public)",
+"mailbox_(public)"
+]
+},
+{
+"name": "postcard",
+"synonyms": [
+"postcard",
+"postal_card",
+"mailing-card"
+]
+},
+{
+"name": "poster",
+"synonyms": [
+"poster",
+"placard"
+]
+},
+{
+"name": "pot",
+"synonyms": [
+"pot"
+]
+},
+{
+"name": "flowerpot",
+"synonyms": [
+"flowerpot"
+]
+},
+{
+"name": "potato",
+"synonyms": [
+"potato"
+]
+},
+{
+"name": "potholder",
+"synonyms": [
+"potholder"
+]
+},
+{
+"name": "pottery",
+"synonyms": [
+"pottery",
+"clayware"
+]
+},
+{
+"name": "pouch",
+"synonyms": [
+"pouch"
+]
+},
+{
+"name": "power_shovel",
+"synonyms": [
+"power_shovel",
+"excavator",
+"digger"
+]
+},
+{
+"name": "prawn",
+"synonyms": [
+"prawn",
+"shrimp"
+]
+},
+{
+"name": "pretzel",
+"synonyms": [
+"pretzel"
+]
+},
+{
+"name": "printer",
+"synonyms": [
+"printer",
+"printing_machine"
+]
+},
+{
+"name": "projectile_(weapon)",
+"synonyms": [
+"projectile_(weapon)",
+"missile"
+]
+},
+{
+"name": "projector",
+"synonyms": [
+"projector"
+]
+},
+{
+"name": "propeller",
+"synonyms": [
+"propeller",
+"propellor"
+]
+},
+{
+"name": "prune",
+"synonyms": [
+"prune"
+]
+},
+{
+"name": "pudding",
+"synonyms": [
+"pudding"
+]
+},
+{
+"name": "puffer_(fish)",
+"synonyms": [
+"puffer_(fish)",
+"pufferfish",
+"blowfish",
+"globefish"
+]
+},
+{
+"name": "puffin",
+"synonyms": [
+"puffin"
+]
+},
+{
+"name": "pug-dog",
+"synonyms": [
+"pug-dog"
+]
+},
+{
+"name": "pumpkin",
+"synonyms": [
+"pumpkin"
+]
+},
+{
+"name": "puncher",
+"synonyms": [
+"puncher"
+]
+},
+{
+"name": "puppet",
+"synonyms": [
+"puppet",
+"marionette"
+]
+},
+{
+"name": "puppy",
+"synonyms": [
+"puppy"
+]
+},
+{
+"name": "quesadilla",
+"synonyms": [
+"quesadilla"
+]
+},
+{
+"name": "quiche",
+"synonyms": [
+"quiche"
+]
+},
+{
+"name": "quilt",
+"synonyms": [
+"quilt",
+"comforter"
+]
+},
+{
+"name": "rabbit",
+"synonyms": [
+"rabbit"
+]
+},
+{
+"name": "race_car",
+"synonyms": [
+"race_car",
+"racing_car"
+]
+},
+{
+"name": "racket",
+"synonyms": [
+"racket",
+"racquet"
+]
+},
+{
+"name": "radar",
+"synonyms": [
+"radar"
+]
+},
+{
+"name": "radiator",
+"synonyms": [
+"radiator"
+]
+},
+{
+"name": "radio_receiver",
+"synonyms": [
+"radio_receiver",
+"radio_set",
+"radio",
+"tuner_(radio)"
+]
+},
+{
+"name": "radish",
+"synonyms": [
+"radish",
+"daikon"
+]
+},
+{
+"name": "raft",
+"synonyms": [
+"raft"
+]
+},
+{
+"name": "rag_doll",
+"synonyms": [
+"rag_doll"
+]
+},
+{
+"name": "raincoat",
+"synonyms": [
+"raincoat",
+"waterproof_jacket"
+]
+},
+{
+"name": "ram_(animal)",
+"synonyms": [
+"ram_(animal)"
+]
+},
+{
+"name": "raspberry",
+"synonyms": [
+"raspberry"
+]
+},
+{
+"name": "rat",
+"synonyms": [
+"rat"
+]
+},
+{
+"name": "razorblade",
+"synonyms": [
+"razorblade"
+]
+},
+{
+"name": "reamer_(juicer)",
+"synonyms": [
+"reamer_(juicer)",
+"juicer",
+"juice_reamer"
+]
+},
+{
+"name": "rearview_mirror",
+"synonyms": [
+"rearview_mirror"
+]
+},
+{
+"name": "receipt",
+"synonyms": [
+"receipt"
+]
+},
+{
+"name": "recliner",
+"synonyms": [
+"recliner",
+"reclining_chair",
+"lounger_(chair)"
+]
+},
+{
+"name": "record_player",
+"synonyms": [
+"record_player",
+"phonograph_(record_player)",
+"turntable"
+]
+},
+{
+"name": "reflector",
+"synonyms": [
+"reflector"
+]
+},
+{
+"name": "remote_control",
+"synonyms": [
+"remote_control"
+]
+},
+{
+"name": "rhinoceros",
+"synonyms": [
+"rhinoceros"
+]
+},
+{
+"name": "rib_(food)",
+"synonyms": [
+"rib_(food)"
+]
+},
+{
+"name": "rifle",
+"synonyms": [
+"rifle"
+]
+},
+{
+"name": "ring",
+"synonyms": [
+"ring"
+]
+},
+{
+"name": "river_boat",
+"synonyms": [
+"river_boat"
+]
+},
+{
+"name": "road_map",
+"synonyms": [
+"road_map"
+]
+},
+{
+"name": "robe",
+"synonyms": [
+"robe"
+]
+},
+{
+"name": "rocking_chair",
+"synonyms": [
+"rocking_chair"
+]
+},
+{
+"name": "rodent",
+"synonyms": [
+"rodent"
+]
+},
+{
+"name": "roller_skate",
+"synonyms": [
+"roller_skate"
+]
+},
+{
+"name": "Rollerblade",
+"synonyms": [
+"Rollerblade"
+]
+},
+{
+"name": "rolling_pin",
+"synonyms": [
+"rolling_pin"
+]
+},
+{
+"name": "root_beer",
+"synonyms": [
+"root_beer"
+]
+},
+{
+"name": "router_(computer_equipment)",
+"synonyms": [
+"router_(computer_equipment)"
+]
+},
+{
+"name": "rubber_band",
+"synonyms": [
+"rubber_band",
+"elastic_band"
+]
+},
+{
+"name": "runner_(carpet)",
+"synonyms": [
+"runner_(carpet)"
+]
+},
+{
+"name": "plastic_bag",
+"synonyms": [
+"plastic_bag",
+"paper_bag"
+]
+},
+{
+"name": "saddle_(on_an_animal)",
+"synonyms": [
+"saddle_(on_an_animal)"
+]
+},
+{
+"name": "saddle_blanket",
+"synonyms": [
+"saddle_blanket",
+"saddlecloth",
+"horse_blanket"
+]
+},
+{
+"name": "saddlebag",
+"synonyms": [
+"saddlebag"
+]
+},
+{
+"name": "safety_pin",
+"synonyms": [
+"safety_pin"
+]
+},
+{
+"name": "sail",
+"synonyms": [
+"sail"
+]
+},
+{
+"name": "salad",
+"synonyms": [
+"salad"
+]
+},
+{
+"name": "salad_plate",
+"synonyms": [
+"salad_plate",
+"salad_bowl"
+]
+},
+{
+"name": "salami",
+"synonyms": [
+"salami"
+]
+},
+{
+"name": "salmon_(fish)",
+"synonyms": [
+"salmon_(fish)"
+]
+},
+{
+"name": "salmon_(food)",
+"synonyms": [
+"salmon_(food)"
+]
+},
+{
+"name": "salsa",
+"synonyms": [
+"salsa"
+]
+},
+{
+"name": "saltshaker",
+"synonyms": [
+"saltshaker"
+]
+},
+{
+"name": "sandal_(type_of_shoe)",
+"synonyms": [
+"sandal_(type_of_shoe)"
+]
+},
+{
+"name": "sandwich",
+"synonyms": [
+"sandwich"
+]
+},
+{
+"name": "satchel",
+"synonyms": [
+"satchel"
+]
+},
+{
+"name": "saucepan",
+"synonyms": [
+"saucepan"
+]
+},
+{
+"name": "saucer",
+"synonyms": [
+"saucer"
+]
+},
+{
+"name": "sausage",
+"synonyms": [
+"sausage"
+]
+},
+{
+"name": "sawhorse",
+"synonyms": [
+"sawhorse",
+"sawbuck"
+]
+},
+{
+"name": "saxophone",
+"synonyms": [
+"saxophone"
+]
+},
+{
+"name": "scale_(measuring_instrument)",
+"synonyms": [
+"scale_(measuring_instrument)"
+]
+},
+{
+"name": "scarecrow",
+"synonyms": [
+"scarecrow",
+"strawman"
+]
+},
+{
+"name": "scarf",
+"synonyms": [
+"scarf"
+]
+},
+{
+"name": "school_bus",
+"synonyms": [
+"school_bus"
+]
+},
+{
+"name": "scissors",
+"synonyms": [
+"scissors"
+]
+},
+{
+"name": "scoreboard",
+"synonyms": [
+"scoreboard"
+]
+},
+{
+"name": "scraper",
+"synonyms": [
+"scraper"
+]
+},
+{
+"name": "screwdriver",
+"synonyms": [
+"screwdriver"
+]
+},
+{
+"name": "scrubbing_brush",
+"synonyms": [
+"scrubbing_brush"
+]
+},
+{
+"name": "sculpture",
+"synonyms": [
+"sculpture"
+]
+},
+{
+"name": "seabird",
+"synonyms": [
+"seabird",
+"seafowl"
+]
+},
+{
+"name": "seahorse",
+"synonyms": [
+"seahorse"
+]
+},
+{
+"name": "seaplane",
+"synonyms": [
+"seaplane",
+"hydroplane"
+]
+},
+{
+"name": "seashell",
+"synonyms": [
+"seashell"
+]
+},
+{
+"name": "sewing_machine",
+"synonyms": [
+"sewing_machine"
+]
+},
+{
+"name": "shaker",
+"synonyms": [
+"shaker"
+]
+},
+{
+"name": "shampoo",
+"synonyms": [
+"shampoo"
+]
+},
+{
+"name": "shark",
+"synonyms": [
+"shark"
+]
+},
+{
+"name": "sharpener",
+"synonyms": [
+"sharpener"
+]
+},
+{
+"name": "Sharpie",
+"synonyms": [
+"Sharpie"
+]
+},
+{
+"name": "shaver_(electric)",
+"synonyms": [
+"shaver_(electric)",
+"electric_shaver",
+"electric_razor"
+]
+},
+{
+"name": "shaving_cream",
+"synonyms": [
+"shaving_cream",
+"shaving_soap"
+]
+},
+{
+"name": "shawl",
+"synonyms": [
+"shawl"
+]
+},
+{
+"name": "shears",
+"synonyms": [
+"shears"
+]
+},
+{
+"name": "sheep",
+"synonyms": [
+"sheep"
+]
+},
+{
+"name": "shepherd_dog",
+"synonyms": [
+"shepherd_dog",
+"sheepdog"
+]
+},
+{
+"name": "sherbert",
+"synonyms": [
+"sherbert",
+"sherbet"
+]
+},
+{
+"name": "shield",
+"synonyms": [
+"shield"
+]
+},
+{
+"name": "shirt",
+"synonyms": [
+"shirt"
+]
+},
+{
+"name": "shoe",
+"synonyms": [
+"shoe",
+"sneaker_(type_of_shoe)",
+"tennis_shoe"
+]
+},
+{
+"name": "shopping_bag",
+"synonyms": [
+"shopping_bag"
+]
+},
+{
+"name": "shopping_cart",
+"synonyms": [
+"shopping_cart"
+]
+},
+{
+"name": "short_pants",
+"synonyms": [
+"short_pants",
+"shorts_(clothing)",
+"trunks_(clothing)"
+]
+},
+{
+"name": "shot_glass",
+"synonyms": [
+"shot_glass"
+]
+},
+{
+"name": "shoulder_bag",
+"synonyms": [
+"shoulder_bag"
+]
+},
+{
+"name": "shovel",
+"synonyms": [
+"shovel"
+]
+},
+{
+"name": "shower_head",
+"synonyms": [
+"shower_head"
+]
+},
+{
+"name": "shower_cap",
+"synonyms": [
+"shower_cap"
+]
+},
+{
+"name": "shower_curtain",
+"synonyms": [
+"shower_curtain"
+]
+},
+{
+"name": "shredder_(for_paper)",
+"synonyms": [
+"shredder_(for_paper)"
+]
+},
+{
+"name": "signboard",
+"synonyms": [
+"signboard"
+]
+},
+{
+"name": "silo",
+"synonyms": [
+"silo"
+]
+},
+{
+"name": "sink",
+"synonyms": [
+"sink"
+]
+},
+{
+"name": "skateboard",
+"synonyms": [
+"skateboard"
+]
+},
+{
+"name": "skewer",
+"synonyms": [
+"skewer"
+]
+},
+{
+"name": "ski",
+"synonyms": [
+"ski"
+]
+},
+{
+"name": "ski_boot",
+"synonyms": [
+"ski_boot"
+]
+},
+{
+"name": "ski_parka",
+"synonyms": [
+"ski_parka",
+"ski_jacket"
+]
+},
+{
+"name": "ski_pole",
+"synonyms": [
+"ski_pole"
+]
+},
+{
+"name": "skirt",
+"synonyms": [
+"skirt"
+]
+},
+{
+"name": "skullcap",
+"synonyms": [
+"skullcap"
+]
+},
+{
+"name": "sled",
+"synonyms": [
+"sled",
+"sledge",
+"sleigh"
+]
+},
+{
+"name": "sleeping_bag",
+"synonyms": [
+"sleeping_bag"
+]
+},
+{
+"name": "sling_(bandage)",
+"synonyms": [
+"sling_(bandage)",
+"triangular_bandage"
+]
+},
+{
+"name": "slipper_(footwear)",
+"synonyms": [
+"slipper_(footwear)",
+"carpet_slipper_(footwear)"
+]
+},
+{
+"name": "smoothie",
+"synonyms": [
+"smoothie"
+]
+},
+{
+"name": "snake",
+"synonyms": [
+"snake",
+"serpent"
+]
+},
+{
+"name": "snowboard",
+"synonyms": [
+"snowboard"
+]
+},
+{
+"name": "snowman",
+"synonyms": [
+"snowman"
+]
+},
+{
+"name": "snowmobile",
+"synonyms": [
+"snowmobile"
+]
+},
+{
+"name": "soap",
+"synonyms": [
+"soap"
+]
+},
+{
+"name": "soccer_ball",
+"synonyms": [
+"soccer_ball"
+]
+},
+{
+"name": "sock",
+"synonyms": [
+"sock"
+]
+},
+{
+"name": "sofa",
+"synonyms": [
+"sofa",
+"couch",
+"lounge"
+]
+},
+{
+"name": "softball",
+"synonyms": [
+"softball"
+]
+},
+{
+"name": "solar_array",
+"synonyms": [
+"solar_array",
+"solar_battery",
+"solar_panel"
+]
+},
+{
+"name": "sombrero",
+"synonyms": [
+"sombrero"
+]
+},
+{
+"name": "soup",
+"synonyms": [
+"soup"
+]
+},
+{
+"name": "soup_bowl",
+"synonyms": [
+"soup_bowl"
+]
+},
+{
+"name": "soupspoon",
+"synonyms": [
+"soupspoon"
+]
+},
+{
+"name": "sour_cream",
+"synonyms": [
+"sour_cream",
+"soured_cream"
+]
+},
+{
+"name": "soya_milk",
+"synonyms": [
+"soya_milk",
+"soybean_milk",
+"soymilk"
+]
+},
+{
+"name": "space_shuttle",
+"synonyms": [
+"space_shuttle"
+]
+},
+{
+"name": "sparkler_(fireworks)",
+"synonyms": [
+"sparkler_(fireworks)"
+]
+},
+{
+"name": "spatula",
+"synonyms": [
+"spatula"
+]
+},
+{
+"name": "spear",
+"synonyms": [
+"spear",
+"lance"
+]
+},
+{
+"name": "spectacles",
+"synonyms": [
+"spectacles",
+"specs",
+"eyeglasses",
+"glasses"
+]
+},
+{
+"name": "spice_rack",
+"synonyms": [
+"spice_rack"
+]
+},
+{
+"name": "spider",
+"synonyms": [
+"spider"
+]
+},
+{
+"name": "crawfish",
+"synonyms": [
+"crawfish",
+"crayfish"
+]
+},
+{
+"name": "sponge",
+"synonyms": [
+"sponge"
+]
+},
+{
+"name": "spoon",
+"synonyms": [
+"spoon"
+]
+},
+{
+"name": "sportswear",
+"synonyms": [
+"sportswear",
+"athletic_wear",
+"activewear"
+]
+},
+{
+"name": "spotlight",
+"synonyms": [
+"spotlight"
+]
+},
+{
+"name": "squid_(food)",
+"synonyms": [
+"squid_(food)",
+"calamari",
+"calamary"
+]
+},
+{
+"name": "squirrel",
+"synonyms": [
+"squirrel"
+]
+},
+{
+"name": "stagecoach",
+"synonyms": [
+"stagecoach"
+]
+},
+{
+"name": "stapler_(stapling_machine)",
+"synonyms": [
+"stapler_(stapling_machine)"
+]
+},
+{
+"name": "starfish",
+"synonyms": [
+"starfish",
+"sea_star"
+]
+},
+{
+"name": "statue_(sculpture)",
+"synonyms": [
+"statue_(sculpture)"
+]
+},
+{
+"name": "steak_(food)",
+"synonyms": [
+"steak_(food)"
+]
+},
+{
+"name": "steak_knife",
+"synonyms": [
+"steak_knife"
+]
+},
+{
+"name": "steering_wheel",
+"synonyms": [
+"steering_wheel"
+]
+},
+{
+"name": "stepladder",
+"synonyms": [
+"stepladder"
+]
+},
+{
+"name": "step_stool",
+"synonyms": [
+"step_stool"
+]
+},
+{
+"name": "stereo_(sound_system)",
+"synonyms": [
+"stereo_(sound_system)"
+]
+},
+{
+"name": "stew",
+"synonyms": [
+"stew"
+]
+},
+{
+"name": "stirrer",
+"synonyms": [
+"stirrer"
+]
+},
+{
+"name": "stirrup",
+"synonyms": [
+"stirrup"
+]
+},
+{
+"name": "stool",
+"synonyms": [
+"stool"
+]
+},
+{
+"name": "stop_sign",
+"synonyms": [
+"stop_sign"
+]
+},
+{
+"name": "brake_light",
+"synonyms": [
+"brake_light"
+]
+},
+{
+"name": "stove",
+"synonyms": [
+"stove",
+"kitchen_stove",
+"range_(kitchen_appliance)",
+"kitchen_range",
+"cooking_stove"
+]
+},
+{
+"name": "strainer",
+"synonyms": [
+"strainer"
+]
+},
+{
+"name": "strap",
+"synonyms": [
+"strap"
+]
+},
+{
+"name": "straw_(for_drinking)",
+"synonyms": [
+"straw_(for_drinking)",
+"drinking_straw"
+]
+},
+{
+"name": "strawberry",
+"synonyms": [
+"strawberry"
+]
+},
+{
+"name": "street_sign",
+"synonyms": [
+"street_sign"
+]
+},
+{
+"name": "streetlight",
+"synonyms": [
+"streetlight",
+"street_lamp"
+]
+},
+{
+"name": "string_cheese",
+"synonyms": [
+"string_cheese"
+]
+},
+{
+"name": "stylus",
+"synonyms": [
+"stylus"
+]
+},
+{
+"name": "subwoofer",
+"synonyms": [
+"subwoofer"
+]
+},
+{
+"name": "sugar_bowl",
+"synonyms": [
+"sugar_bowl"
+]
+},
+{
+"name": "sugarcane_(plant)",
+"synonyms": [
+"sugarcane_(plant)"
+]
+},
+{
+"name": "suit_(clothing)",
+"synonyms": [
+"suit_(clothing)"
+]
+},
+{
+"name": "sunflower",
+"synonyms": [
+"sunflower"
+]
+},
+{
+"name": "sunglasses",
+"synonyms": [
+"sunglasses"
+]
+},
+{
+"name": "sunhat",
+"synonyms": [
+"sunhat"
+]
+},
+{
+"name": "surfboard",
+"synonyms": [
+"surfboard"
+]
+},
+{
+"name": "sushi",
+"synonyms": [
+"sushi"
+]
+},
+{
+"name": "mop",
+"synonyms": [
+"mop"
+]
+},
+{
+"name": "sweat_pants",
+"synonyms": [
+"sweat_pants"
+]
+},
+{
+"name": "sweatband",
+"synonyms": [
+"sweatband"
+]
+},
+{
+"name": "sweater",
+"synonyms": [
+"sweater"
+]
+},
+{
+"name": "sweatshirt",
+"synonyms": [
+"sweatshirt"
+]
+},
+{
+"name": "sweet_potato",
+"synonyms": [
+"sweet_potato"
+]
+},
+{
+"name": "swimsuit",
+"synonyms": [
+"swimsuit",
+"swimwear",
+"bathing_suit",
+"swimming_costume",
+"bathing_costume",
+"swimming_trunks",
+"bathing_trunks"
+]
+},
+{
+"name": "sword",
+"synonyms": [
+"sword"
+]
+},
+{
+"name": "syringe",
+"synonyms": [
+"syringe"
+]
+},
+{
+"name": "Tabasco_sauce",
+"synonyms": [
+"Tabasco_sauce"
+]
+},
+{
+"name": "table-tennis_table",
+"synonyms": [
+"table-tennis_table",
+"ping-pong_table"
+]
+},
+{
+"name": "table",
+"synonyms": [
+"table"
+]
+},
+{
+"name": "table_lamp",
+"synonyms": [
+"table_lamp"
+]
+},
+{
+"name": "tablecloth",
+"synonyms": [
+"tablecloth"
+]
+},
+{
+"name": "tachometer",
+"synonyms": [
+"tachometer"
+]
+},
+{
+"name": "taco",
+"synonyms": [
+"taco"
+]
+},
+{
+"name": "tag",
+"synonyms": [
+"tag"
+]
+},
+{
+"name": "taillight",
+"synonyms": [
+"taillight",
+"rear_light"
+]
+},
+{
+"name": "tambourine",
+"synonyms": [
+"tambourine"
+]
+},
+{
+"name": "army_tank",
+"synonyms": [
+"army_tank",
+"armored_combat_vehicle",
+"armoured_combat_vehicle"
+]
+},
+{
+"name": "tank_(storage_vessel)",
+"synonyms": [
+"tank_(storage_vessel)",
+"storage_tank"
+]
+},
+{
+"name": "tank_top_(clothing)",
+"synonyms": [
+"tank_top_(clothing)"
+]
+},
+{
+"name": "tape_(sticky_cloth_or_paper)",
+"synonyms": [
+"tape_(sticky_cloth_or_paper)"
+]
+},
+{
+"name": "tape_measure",
+"synonyms": [
+"tape_measure",
+"measuring_tape"
+]
+},
+{
+"name": "tapestry",
+"synonyms": [
+"tapestry"
+]
+},
+{
+"name": "tarp",
+"synonyms": [
+"tarp"
+]
+},
+{
+"name": "tartan",
+"synonyms": [
+"tartan",
+"plaid"
+]
+},
+{
+"name": "tassel",
+"synonyms": [
+"tassel"
+]
+},
+{
+"name": "tea_bag",
+"synonyms": [
+"tea_bag"
+]
+},
+{
+"name": "teacup",
+"synonyms": [
+"teacup"
+]
+},
+{
+"name": "teakettle",
+"synonyms": [
+"teakettle"
+]
+},
+{
+"name": "teapot",
+"synonyms": [
+"teapot"
+]
+},
+{
+"name": "teddy_bear",
+"synonyms": [
+"teddy_bear"
+]
+},
+{
+"name": "telephone",
+"synonyms": [
+"telephone",
+"phone",
+"telephone_set"
+]
+},
+{
+"name": "telephone_booth",
+"synonyms": [
+"telephone_booth",
+"phone_booth",
+"call_box",
+"telephone_box",
+"telephone_kiosk"
+]
+},
+{
+"name": "telephone_pole",
+"synonyms": [
+"telephone_pole",
+"telegraph_pole",
+"telegraph_post"
+]
+},
+{
+"name": "telephoto_lens",
+"synonyms": [
+"telephoto_lens",
+"zoom_lens"
+]
+},
+{
+"name": "television_camera",
+"synonyms": [
+"television_camera",
+"tv_camera"
+]
+},
+{
+"name": "television_set",
+"synonyms": [
+"television_set",
+"tv",
+"tv_set"
+]
+},
+{
+"name": "tennis_ball",
+"synonyms": [
+"tennis_ball"
+]
+},
+{
+"name": "tennis_racket",
+"synonyms": [
+"tennis_racket"
+]
+},
+{
+"name": "tequila",
+"synonyms": [
+"tequila"
+]
+},
+{
+"name": "thermometer",
+"synonyms": [
+"thermometer"
+]
+},
+{
+"name": "thermos_bottle",
+"synonyms": [
+"thermos_bottle"
+]
+},
+{
+"name": "thermostat",
+"synonyms": [
+"thermostat"
+]
+},
+{
+"name": "thimble",
+"synonyms": [
+"thimble"
+]
+},
+{
+"name": "thread",
+"synonyms": [
+"thread",
+"yarn"
+]
+},
+{
+"name": "thumbtack",
+"synonyms": [
+"thumbtack",
+"drawing_pin",
+"pushpin"
+]
+},
+{
+"name": "tiara",
+"synonyms": [
+"tiara"
+]
+},
+{
+"name": "tiger",
+"synonyms": [
+"tiger"
+]
+},
+{
+"name": "tights_(clothing)",
+"synonyms": [
+"tights_(clothing)",
+"leotards"
+]
+},
+{
+"name": "timer",
+"synonyms": [
+"timer",
+"stopwatch"
+]
+},
+{
+"name": "tinfoil",
+"synonyms": [
+"tinfoil"
+]
+},
+{
+"name": "tinsel",
+"synonyms": [
+"tinsel"
+]
+},
+{
+"name": "tissue_paper",
+"synonyms": [
+"tissue_paper"
+]
+},
+{
+"name": "toast_(food)",
+"synonyms": [
+"toast_(food)"
+]
+},
+{
+"name": "toaster",
+"synonyms": [
+"toaster"
+]
+},
+{
+"name": "toaster_oven",
+"synonyms": [
+"toaster_oven"
+]
+},
+{
+"name": "toilet",
+"synonyms": [
+"toilet"
+]
+},
+{
+"name": "toilet_tissue",
+"synonyms": [
+"toilet_tissue",
+"toilet_paper",
+"bathroom_tissue"
+]
+},
+{
+"name": "tomato",
+"synonyms": [
+"tomato"
+]
+},
+{
+"name": "tongs",
+"synonyms": [
+"tongs"
+]
+},
+{
+"name": "toolbox",
+"synonyms": [
+"toolbox"
+]
+},
+{
+"name": "toothbrush",
+"synonyms": [
+"toothbrush"
+]
+},
+{
+"name": "toothpaste",
+"synonyms": [
+"toothpaste"
+]
+},
+{
+"name": "toothpick",
+"synonyms": [
+"toothpick"
+]
+},
+{
+"name": "cover",
+"synonyms": [
+"cover"
+]
+},
+{
+"name": "tortilla",
+"synonyms": [
+"tortilla"
+]
+},
+{
+"name": "tow_truck",
+"synonyms": [
+"tow_truck"
+]
+},
+{
+"name": "towel",
+"synonyms": [
+"towel"
+]
+},
+{
+"name": "towel_rack",
+"synonyms": [
+"towel_rack",
+"towel_rail",
+"towel_bar"
+]
+},
+{
+"name": "toy",
+"synonyms": [
+"toy"
+]
+},
+{
+"name": "tractor_(farm_equipment)",
+"synonyms": [
+"tractor_(farm_equipment)"
+]
+},
+{
+"name": "traffic_light",
+"synonyms": [
+"traffic_light"
+]
+},
+{
+"name": "dirt_bike",
+"synonyms": [
+"dirt_bike"
+]
+},
+{
+"name": "trailer_truck",
+"synonyms": [
+"trailer_truck",
+"tractor_trailer",
+"trucking_rig",
+"articulated_lorry",
+"semi_truck"
+]
+},
+{
+"name": "train_(railroad_vehicle)",
+"synonyms": [
+"train_(railroad_vehicle)",
+"railroad_train"
+]
+},
+{
+"name": "trampoline",
+"synonyms": [
+"trampoline"
+]
+},
+{
+"name": "tray",
+"synonyms": [
+"tray"
+]
+},
+{
+"name": "trench_coat",
+"synonyms": [
+"trench_coat"
+]
+},
+{
+"name": "triangle_(musical_instrument)",
+"synonyms": [
+"triangle_(musical_instrument)"
+]
+},
+{
+"name": "tricycle",
+"synonyms": [
+"tricycle"
+]
+},
+{
+"name": "tripod",
+"synonyms": [
+"tripod"
+]
+},
+{
+"name": "trousers",
+"synonyms": [
+"trousers",
+"pants_(clothing)"
+]
+},
+{
+"name": "truck",
+"synonyms": [
+"truck"
+]
+},
+{
+"name": "truffle_(chocolate)",
+"synonyms": [
+"truffle_(chocolate)",
+"chocolate_truffle"
+]
+},
+{
+"name": "trunk",
+"synonyms": [
+"trunk"
+]
+},
+{
+"name": "vat",
+"synonyms": [
+"vat"
+]
+},
+{
+"name": "turban",
+"synonyms": [
+"turban"
+]
+},
+{
+"name": "turkey_(food)",
+"synonyms": [
+"turkey_(food)"
+]
+},
+{
+"name": "turnip",
+"synonyms": [
+"turnip"
+]
+},
+{
+"name": "turtle",
+"synonyms": [
+"turtle"
+]
+},
+{
+"name": "turtleneck_(clothing)",
+"synonyms": [
+"turtleneck_(clothing)",
+"polo-neck"
+]
+},
+{
+"name": "typewriter",
+"synonyms": [
+"typewriter"
+]
+},
+{
+"name": "umbrella",
+"synonyms": [
+"umbrella"
+]
+},
+{
+"name": "underwear",
+"synonyms": [
+"underwear",
+"underclothes",
+"underclothing",
+"underpants"
+]
+},
+{
+"name": "unicycle",
+"synonyms": [
+"unicycle"
+]
+},
+{
+"name": "urinal",
+"synonyms": [
+"urinal"
+]
+},
+{
+"name": "urn",
+"synonyms": [
+"urn"
+]
+},
+{
+"name": "vacuum_cleaner",
+"synonyms": [
+"vacuum_cleaner"
+]
+},
+{
+"name": "vase",
+"synonyms": [
+"vase"
+]
+},
+{
+"name": "vending_machine",
+"synonyms": [
+"vending_machine"
+]
+},
+{
+"name": "vent",
+"synonyms": [
+"vent",
+"blowhole",
+"air_vent"
+]
+},
+{
+"name": "vest",
+"synonyms": [
+"vest",
+"waistcoat"
+]
+},
+{
+"name": "videotape",
+"synonyms": [
+"videotape"
+]
+},
+{
+"name": "vinegar",
+"synonyms": [
+"vinegar"
+]
+},
+{
+"name": "violin",
+"synonyms": [
+"violin",
+"fiddle"
+]
+},
+{
+"name": "vodka",
+"synonyms": [
+"vodka"
+]
+},
+{
+"name": "volleyball",
+"synonyms": [
+"volleyball"
+]
+},
+{
+"name": "vulture",
+"synonyms": [
+"vulture"
+]
+},
+{
+"name": "waffle",
+"synonyms": [
+"waffle"
+]
+},
+{
+"name": "waffle_iron",
+"synonyms": [
+"waffle_iron"
+]
+},
+{
+"name": "wagon",
+"synonyms": [
+"wagon"
+]
+},
+{
+"name": "wagon_wheel",
+"synonyms": [
+"wagon_wheel"
+]
+},
+{
+"name": "walking_stick",
+"synonyms": [
+"walking_stick"
+]
+},
+{
+"name": "wall_clock",
+"synonyms": [
+"wall_clock"
+]
+},
+{
+"name": "wall_socket",
+"synonyms": [
+"wall_socket",
+"wall_plug",
+"electric_outlet",
+"electrical_outlet",
+"outlet",
+"electric_receptacle"
+]
+},
+{
+"name": "wallet",
+"synonyms": [
+"wallet",
+"billfold"
+]
+},
+{
+"name": "walrus",
+"synonyms": [
+"walrus"
+]
+},
+{
+"name": "wardrobe",
+"synonyms": [
+"wardrobe"
+]
+},
+{
+"name": "washbasin",
+"synonyms": [
+"washbasin",
+"basin_(for_washing)",
+"washbowl",
+"washstand",
+"handbasin"
+]
+},
+{
+"name": "automatic_washer",
+"synonyms": [
+"automatic_washer",
+"washing_machine"
+]
+},
+{
+"name": "watch",
+"synonyms": [
+"watch",
+"wristwatch"
+]
+},
+{
+"name": "water_bottle",
+"synonyms": [
+"water_bottle"
+]
+},
+{
+"name": "water_cooler",
+"synonyms": [
+"water_cooler"
+]
+},
+{
+"name": "water_faucet",
+"synonyms": [
+"water_faucet",
+"water_tap",
+"tap_(water_faucet)"
+]
+},
+{
+"name": "water_heater",
+"synonyms": [
+"water_heater",
+"hot-water_heater"
+]
+},
+{
+"name": "water_jug",
+"synonyms": [
+"water_jug"
+]
+},
+{
+"name": "water_gun",
+"synonyms": [
+"water_gun",
+"squirt_gun"
+]
+},
+{
+"name": "water_scooter",
+"synonyms": [
+"water_scooter",
+"sea_scooter",
+"jet_ski"
+]
+},
+{
+"name": "water_ski",
+"synonyms": [
+"water_ski"
+]
+},
+{
+"name": "water_tower",
+"synonyms": [
+"water_tower"
+]
+},
+{
+"name": "watering_can",
+"synonyms": [
+"watering_can"
+]
+},
+{
+"name": "watermelon",
+"synonyms": [
+"watermelon"
+]
+},
+{
+"name": "weathervane",
+"synonyms": [
+"weathervane",
+"vane_(weathervane)",
+"wind_vane"
+]
+},
+{
+"name": "webcam",
+"synonyms": [
+"webcam"
+]
+},
+{
+"name": "wedding_cake",
+"synonyms": [
+"wedding_cake",
+"bridecake"
+]
+},
+{
+"name": "wedding_ring",
+"synonyms": [
+"wedding_ring",
+"wedding_band"
+]
+},
+{
+"name": "wet_suit",
+"synonyms": [
+"wet_suit"
+]
+},
+{
+"name": "wheel",
+"synonyms": [
+"wheel"
+]
+},
+{
+"name": "wheelchair",
+"synonyms": [
+"wheelchair"
+]
+},
+{
+"name": "whipped_cream",
+"synonyms": [
+"whipped_cream"
+]
+},
+{
+"name": "whistle",
+"synonyms": [
+"whistle"
+]
+},
+{
+"name": "wig",
+"synonyms": [
+"wig"
+]
+},
+{
+"name": "wind_chime",
+"synonyms": [
+"wind_chime"
+]
+},
+{
+"name": "windmill",
+"synonyms": [
+"windmill"
+]
+},
+{
+"name": "window_box_(for_plants)",
+"synonyms": [
+"window_box_(for_plants)"
+]
+},
+{
+"name": "windshield_wiper",
+"synonyms": [
+"windshield_wiper",
+"windscreen_wiper",
+"wiper_(for_windshield/screen)"
+]
+},
+{
+"name": "windsock",
+"synonyms": [
+"windsock",
+"air_sock",
+"air-sleeve",
+"wind_sleeve",
+"wind_cone"
+]
+},
+{
+"name": "wine_bottle",
+"synonyms": [
+"wine_bottle"
+]
+},
+{
+"name": "wine_bucket",
+"synonyms": [
+"wine_bucket",
+"wine_cooler"
+]
+},
+{
+"name": "wineglass",
+"synonyms": [
+"wineglass"
+]
+},
+{
+"name": "blinder_(for_horses)",
+"synonyms": [
+"blinder_(for_horses)"
+]
+},
+{
+"name": "wok",
+"synonyms": [
+"wok"
+]
+},
+{
+"name": "wolf",
+"synonyms": [
+"wolf"
+]
+},
+{
+"name": "wooden_spoon",
+"synonyms": [
+"wooden_spoon"
+]
+},
+{
+"name": "wreath",
+"synonyms": [
+"wreath"
+]
+},
+{
+"name": "wrench",
+"synonyms": [
+"wrench",
+"spanner"
+]
+},
+{
+"name": "wristband",
+"synonyms": [
+"wristband"
+]
+},
+{
+"name": "wristlet",
+"synonyms": [
+"wristlet",
+"wrist_band"
+]
+},
+{
+"name": "yacht",
+"synonyms": [
+"yacht"
+]
+},
+{
+"name": "yogurt",
+"synonyms": [
+"yogurt",
+"yoghurt",
+"yoghourt"
+]
+},
+{
+"name": "yoke_(animal_equipment)",
+"synonyms": [
+"yoke_(animal_equipment)"
+]
+},
+{
+"name": "zebra",
+"synonyms": [
+"zebra"
+]
+},
+{
+"name": "zucchini",
+"synonyms": [
+"zucchini",
+"courgette"
+]
+}
+],
+"objects365": [
+"Person",
+"Sneakers",
+"Chair",
+"Other Shoes",
+"Hat",
+"Car",
+"Lamp",
+"Glasses",
+"Bottle",
+"Desk",
+"Cup",
+"Street Lights",
+"Cabinet/shelf",
+"Handbag/Satchel",
+"Bracelet",
+"Plate",
+"Picture/Frame",
+"Helmet",
+"Book",
+"Gloves",
+"Storage box",
+"Boat",
+"Leather Shoes",
+"Flower",
+"Bench",
+"Potted Plant",
+"Bowl/Basin",
+"Flag",
+"Pillow",
+"Boots",
+"Vase",
+"Microphone",
+"Necklace",
+"Ring",
+"SUV",
+"Wine Glass",
+"Belt",
+"Moniter/TV",
+"Backpack",
+"Umbrella",
+"Traffic Light",
+"Speaker",
+"Watch",
+"Tie",
+"Trash bin Can",
+"Slippers",
+"Bicycle",
+"Stool",
+"Barrel/bucket",
+"Van",
+"Couch",
+"Sandals",
+"Bakset",
+"Drum",
+"Pen/Pencil",
+"Bus",
+"Wild Bird",
+"High Heels",
+"Motorcycle",
+"Guitar",
+"Carpet",
+"Cell Phone",
+"Bread",
+"Camera",
+"Canned",
+"Truck",
+"Traffic cone",
+"Cymbal",
+"Lifesaver",
+"Towel",
+"Stuffed Toy",
+"Candle",
+"Sailboat",
+"Laptop",
+"Awning",
+"Bed",
+"Faucet",
+"Tent",
+"Horse",
+"Mirror",
+"Power outlet",
+"Sink",
+"Apple",
+"Air Conditioner",
+"Knife",
+"Hockey Stick",
+"Paddle",
+"Pickup Truck",
+"Fork",
+"Traffic Sign",
+"Ballon",
+"Tripod",
+"Dog",
+"Spoon",
+"Clock",
+"Pot",
+"Cow",
+"Cake",
+"Dinning Table",
+"Sheep",
+"Hanger",
+"Blackboard/Whiteboard",
+"Napkin",
+"Other Fish",
+"Orange/Tangerine",
+"Toiletry",
+"Keyboard",
+"Tomato",
+"Lantern",
+"Machinery Vehicle",
+"Fan",
+"Green Vegetables",
+"Banana",
+"Baseball Glove",
+"Airplane",
+"Mouse",
+"Train",
+"Pumpkin",
+"Soccer",
+"Skiboard",
+"Luggage",
+"Nightstand",
+"Tea pot",
+"Telephone",
+"Trolley",
+"Head Phone",
+"Sports Car",
+"Stop Sign",
+"Dessert",
+"Scooter",
+"Stroller",
+"Crane",
+"Remote",
+"Refrigerator",
+"Oven",
+"Lemon",
+"Duck",
+"Baseball Bat",
+"Surveillance Camera",
+"Cat",
+"Jug",
+"Broccoli",
+"Piano",
+"Pizza",
+"Elephant",
+"Skateboard",
+"Surfboard",
+"Gun",
+"Skating and Skiing shoes",
+"Gas stove",
+"Donut",
+"Bow Tie",
+"Carrot",
+"Toilet",
+"Kite",
+"Strawberry",
+"Other Balls",
+"Shovel",
+"Pepper",
+"Computer Box",
+"Toilet Paper",
+"Cleaning Products",
+"Chopsticks",
+"Microwave",
+"Pigeon",
+"Baseball",
+"Cutting/chopping Board",
+"Coffee Table",
+"Side Table",
+"Scissors",
+"Marker",
+"Pie",
+"Ladder",
+"Snowboard",
+"Cookies",
+"Radiator",
+"Fire Hydrant",
+"Basketball",
+"Zebra",
+"Grape",
+"Giraffe",
+"Potato",
+"Sausage",
+"Tricycle",
+"Violin",
+"Egg",
+"Fire Extinguisher",
+"Candy",
+"Fire Truck",
+"Billards",
+"Converter",
+"Bathtub",
+"Wheelchair",
+"Golf Club",
+"Briefcase",
+"Cucumber",
+"Cigar/Cigarette ",
+"Paint Brush",
+"Pear",
+"Heavy Truck",
+"Hamburger",
+"Extractor",
+"Extention Cord",
+"Tong",
+"Tennis Racket",
+"Folder",
+"American Football",
+"earphone",
+"Mask",
+"Kettle",
+"Tennis",
+"Ship",
+"Swing",
+"Coffee Machine",
+"Slide",
+"Carriage",
+"Onion",
+"Green beans",
+"Projector",
+"Frisbee",
+"Washing Machine/Drying Machine",
+"Chicken",
+"Printer",
+"Watermelon",
+"Saxophone",
+"Tissue",
+"Toothbrush",
+"Ice cream",
+"Hotair ballon",
+"Cello",
+"French Fries",
+"Scale",
+"Trophy",
+"Cabbage",
+"Hot dog",
+"Blender",
+"Peach",
+"Rice",
+"Wallet/Purse",
+"Volleyball",
+"Deer",
+"Goose",
+"Tape",
+"Tablet",
+"Cosmetics",
+"Trumpet",
+"Pineapple",
+"Golf Ball",
+"Ambulance",
+"Parking meter",
+"Mango",
+"Key",
+"Hurdle",
+"Fishing Rod",
+"Medal",
+"Flute",
+"Brush",
+"Penguin",
+"Megaphone",
+"Corn",
+"Lettuce",
+"Garlic",
+"Swan",
+"Helicopter",
+"Green Onion",
+"Sandwich",
+"Nuts",
+"Speed Limit Sign",
+"Induction Cooker",
+"Broom",
+"Trombone",
+"Plum",
+"Rickshaw",
+"Goldfish",
+"Kiwi fruit",
+"Router/modem",
+"Poker Card",
+"Toaster",
+"Shrimp",
+"Sushi",
+"Cheese",
+"Notepaper",
+"Cherry",
+"Pliers",
+"CD",
+"Pasta",
+"Hammer",
+"Cue",
+"Avocado",
+"Hamimelon",
+"Flask",
+"Mushroon",
+"Screwdriver",
+"Soap",
+"Recorder",
+"Bear",
+"Eggplant",
+"Board Eraser",
+"Coconut",
+"Tape Measur/ Ruler",
+"Pig",
+"Showerhead",
+"Globe",
+"Chips",
+"Steak",
+"Crosswalk Sign",
+"Stapler",
+"Campel",
+"Formula 1 ",
+"Pomegranate",
+"Dishwasher",
+"Crab",
+"Hoverboard",
+"Meat ball",
+"Rice Cooker",
+"Tuba",
+"Calculator",
+"Papaya",
+"Antelope",
+"Parrot",
+"Seal",
+"Buttefly",
+"Dumbbell",
+"Donkey",
+"Lion",
+"Urinal",
+"Dolphin",
+"Electric Drill",
+"Hair Dryer",
+"Egg tart",
+"Jellyfish",
+"Treadmill",
+"Lighter",
+"Grapefruit",
+"Game board",
+"Mop",
+"Radish",
+"Baozi",
+"Target",
+"French",
+"Spring Rolls",
+"Monkey",
+"Rabbit",
+"Pencil Case",
+"Yak",
+"Red Cabbage",
+"Binoculars",
+"Asparagus",
+"Barbell",
+"Scallop",
+"Noddles",
+"Comb",
+"Dumpling",
+"Oyster",
+"Table Teniis paddle",
+"Cosmetics Brush/Eyeliner Pencil",
+"Chainsaw",
+"Eraser",
+"Lobster",
+"Durian",
+"Okra",
+"Lipstick",
+"Cosmetics Mirror",
+"Curling",
+"Table Tennis "
+]
+}

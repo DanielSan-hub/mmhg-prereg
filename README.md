@@ -96,3 +96,4 @@ Approvate il 6 dicembre 2026 (sezione 10 del documento): il controllo del rumore
 | `mmhg/` | adattatori, regioni, E e J, pilot, selettore, analisi finale |
 | `tests/` | prove con dati sintetici e modello finto (CPU) |
 | `docs/` | corrispondenza fra documento e codice, ricetta della base, inventario |
+| `visibilita.sh`, `scripts/visibilita.py`, `mmhg/visibility*.py` | controllo esplorativo «sapere quando non si vede» su ACDC val, fuori dalla preregistrazione (`docs/VISIBILITA.md`) |

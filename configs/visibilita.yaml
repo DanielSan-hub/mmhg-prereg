@@ -1,0 +1,64 @@
+# Controllo «sapere quando non si vede» (documento del 2026-12-10, sezione 6). Esplorativo, fuori dalla
+# preregistrazione: non scrive in runs/prereg_v1 e non apre Cityscapes val. ${MMHG_HOME} viene da mmhg.env.
+# Ogni numero di questo file è fissato prima dei dati: `misura` registra l'impronta della regola prima di guardare
+# ACDC val e `analisi` rifiuta un file cambiato dopo.
+paths:
+  s2corr_repo: "${MMHG_HOME}/s2_corr"            # commit eb5802df (setup.sh)
+  zips: "${HOME}/dati_domini"                    # gli zip di ACDC come scaricati, o cartelle estratte (VISIBILITA_ZIP li sposta)
+  out: "${MMHG_HOME}/runs/visibilita_v1"
+  banca: configs/visibilita_banca.json           # nomi di ADE20K-847, LVIS e Objects365 (indizio 8), relativo al repo
+
+model:
+  scelta: auto          # auto: ViT-L ufficiale se riproduce il mIoU pubblicato su ACDC, altrimenti il nostro ViT-B
+  device: cuda
+  vitl:                 # gli stessi file del controllo per dominio (domini.sh): si scaricano una volta sola
+    config: configs/cs7_catseg_vitl.yaml         # relativo a s2corr_repo
+    eva_weights: "${MMHG_HOME}/weights/EVA02_CLIP_L_336_psz14_s6B.pt"
+    checkpoint: "${MMHG_HOME}/weights/s2corr_cs7_vitl.pth"
+    checkpoint_drive_id: 1O5U0RVfuz_Gx3kNPXJXISY05cGvbB1Fo
+    class_json: datasets/cityscapes_19.json
+    opts: ["MODEL.SEM_SEG_HEAD.ENABLE_HIGH_RES", "False", "TEST.SLIDING_WINDOW", "True",
+           "MODEL.SEM_SEG_HEAD.POOLING_SIZES", "[1,1]"]   # come eval_7to19.sh
+  vitb:
+    prereg_config: configs/prereg.yaml           # la nostra base ViT-B (sezione base), relativo al repo
+
+riproduzione:           # il checkpoint è utilizzabile se riproduce il mIoU pubblicato su ACDC-19 (ACDC train, 1600)
+  riferimento: 54.3
+  tolleranza: 1.0
+
+dati:
+  attese: {fog: 100, night: 106, rain: 100, snow: 100}
+  attese_train: 1600
+  blocco: 5             # gruppi di 5 fotogrammi consecutivi della stessa registrazione: mai divisi tra le metà
+  seme_meta: 0
+
+calibrazione:           # bordi dei bin di ogni indizio: quantili su immagini di ACDC train, etichette mai lette
+  immagini_per_condizione: 10
+  pixel_per_immagine: 20000
+  bin: 512
+
+indizi:
+  finestra_luce: 31     # indizi 3 e 4
+  finestra_nebbia: 15   # indizio 5 e versione senza foschia
+  gamma: 0.5            # versione schiarita: (I/255)^gamma
+  omega: 0.95           # versione senza foschia (canale scuro, He et al. 2009)
+  t0: 0.1
+  quota_luce: 0.001     # luce dell'atmosfera: media dei pixel più alti dello 0,1% nel canale scuro
+
+analisi:
+  bootstrap: 1000
+  seme: 0
+
+misura:
+  workers: auto         # processi che leggono le immagini (auto: CPU - 2, al massimo 6)
+
+regola:                 # documento, sezione 6 (testo completo in mmhg/visibility.py, RULE_TEXT)
+  inv_min: 0.01         # verifica sui dati: zone illeggibili almeno l'1% dei pixel con etichetta...
+  inv_max: 0.50         # ...e non più della metà (altrimenti la maschera è forse rovesciata)
+  viva_G: 0.50
+  viva_G_lo: 0.25
+  viva_auroc: 0.75
+  viva_diff: 0.05
+  morta_G: 0.25
+  morta_auroc: 0.65
+  margine_min: 1.0      # punti di UIoU tra oracolo e «senza segnalazioni», su tutte le 406 immagini
